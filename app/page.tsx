@@ -5,6 +5,8 @@ import { Navigation } from './components/navigation';
 import { OrganizationMark } from './components/organization-mark';
 import { ProjectShowcase } from './components/project-showcase';
 import { CopyEmail } from './components/copy-email';
+import { GithubActivity } from './components/github-activity';
+import { PageControls } from './components/page-controls';
 import { SkillChip } from './components/tech';
 import { achievements, education, experience, leadership, marqueeRows, projects, skillGroups, socials, stats } from './data';
 
@@ -22,6 +24,7 @@ export default function Home() {
   return <>
     <a className="skip-link" href="#main">Skip to content</a>
     <Navigation />
+    <PageControls />
     <main id="main">
       <section id="home" className="hero">
         <div className="wrap hero-inner">
@@ -46,13 +49,18 @@ export default function Home() {
         </div>)}</dl>
       </section>
 
+      <section id="activity" className="wrap section">
+        <SectionHeading label="Open source and practice" title="On GitHub" />
+        <GithubActivity />
+      </section>
+
       <section id="projects" className="wrap section">
-        <SectionHeading label="Projects" title="Projects I have worked on." intro="The problem each one solves, how it works, what it is built with and where it got to." />
+        <SectionHeading label="What I have built" title="Projects" intro="The problem, the result and a preview you can click through." />
         <div className="project-list">{projects.map((project, index) => <ProjectShowcase key={project.id} project={project} index={index} />)}</div>
       </section>
 
       <section id="experience" className="wrap section">
-        <SectionHeading label="Experience" title="Where I have worked." />
+        <SectionHeading label="Where I have worked" title="Journey" />
         <ol className="timeline">{experience.map(job => <li key={job.company}>
           <div className="timeline-meta"><p>{job.dates}</p><span>{job.location}</span></div>
           <article className="card">
@@ -66,7 +74,7 @@ export default function Home() {
       </section>
 
       <section id="stack" className="wrap section">
-        <SectionHeading label="Tech Stack" title="Tools I use." />
+        <SectionHeading label="Tools I use" title="Toolkit" />
         <div className="skill-groups">{skillGroups.map(group => <div key={group.title} className="skill-row">
           <h3>{group.title}</h3>
           <ul className="chips">{group.skills.map(skill => <SkillChip key={skill.name} skill={skill} />)}</ul>
@@ -74,7 +82,7 @@ export default function Home() {
       </section>
 
       <section id="achievements" className="wrap section">
-        <SectionHeading label="Achievements" title="Awards and certifications." />
+        <SectionHeading label="Awards and certifications" title="Awards" />
         <ul className="award-list">{achievements.map(item => <li key={item.title}>
           <span className="award-key">{item.key}</span>
           <div><h3>{item.title}</h3><p>{item.detail}</p></div>
@@ -83,7 +91,7 @@ export default function Home() {
       </section>
 
       <section id="leadership" className="wrap section">
-        <SectionHeading label="Leadership" title="Beyond the code." />
+        <SectionHeading label="Beyond the code" title="Leadership" />
         <div className="card-grid two">{leadership.map(item => <article key={item.place} className="card">
           <OrganizationMark organization={item.organization} />
           <h3>{item.role}</h3>
@@ -93,7 +101,7 @@ export default function Home() {
       </section>
 
       <section id="education" className="wrap section">
-        <SectionHeading label="Education" title="Where I studied." />
+        <SectionHeading label="Where I studied" title="Education" />
         <ol className="education-list">{education.map(item => <li key={item.school}>
           <span className="years">{item.years}</span>
           <div><h3>{item.school}</h3><p>{item.course}</p></div>
@@ -105,7 +113,7 @@ export default function Home() {
         <div className="wrap contact-grid">
           <div>
             <p className="eyebrow">Contact</p>
-            <h2>Let&apos;s talk.</h2>
+            <h2>Let&apos;s<br />talk.</h2>
             <p className="section-intro">For a role, a collaboration or a conversation about something you&apos;re building, send me a message.</p>
             <div className="email-row">
               <a className="email-link" href={`mailto:${socials.email}`}>{socials.email}<ArrowUpRight size={17} /></a>
@@ -120,10 +128,10 @@ export default function Home() {
         </div>
       </section>
     </main>
-    <footer className="wrap footer">
+    <footer className="footer-band"><div className="wrap footer">
       <p>© {new Date().getFullYear()} Bhavya Chauhan</p>
       <span>New Delhi, India</span>
       <a href="#home">Back to top <ArrowUpRight size={14} /></a>
-    </footer>
+    </div></footer>
   </>;
 }

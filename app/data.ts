@@ -65,7 +65,7 @@ export type Project = {
   kind: string;
   role: string;
   logo?: string;
-  shot?: { src: string; width: number; height: number; alt: string; caption: string };
+  shots: { label: string; src: string; width: number; height: number; alt: string; caption: string }[];
   figures: { value: string; label: string }[];
   problem: string;
   steps: { title: string; detail: string }[];
@@ -81,11 +81,12 @@ export const projects: Project[] = [
     kind: 'AI-powered alert correlation platform',
     role: 'Team project, Team SpaceX',
     logo: '/projects/alertlens-mark.svg',
-    shot: {
-      src: '/projects/alertlens.webp', width: 1440, height: 900,
-      alt: 'AlertLens overview dashboard showing raw alerts reduced to unique signals and incidents',
-      caption: 'The live demo with its Loghub BGL log dataset loaded.',
-    },
+    shots: [
+      { label: 'Overview', src: '/projects/alertlens-overview.webp', width: 1440, height: 900, alt: 'AlertLens overview showing raw alerts reduced to unique signals and incidents', caption: 'The live demo with its Loghub BGL log dataset loaded.' },
+      { label: 'Deduplication', src: '/projects/alertlens-dedup.webp', width: 1440, height: 900, alt: 'AlertLens deduplication table listing repeated alerts collapsed by fingerprint', caption: 'Repeated alerts collapsed into one entry each.' },
+      { label: 'Topology', src: '/projects/alertlens-topology.webp', width: 1440, height: 900, alt: 'AlertLens service dependency graph with critical services marked', caption: 'Service dependencies inferred from the incidents.' },
+      { label: 'Incidents', src: '/projects/alertlens-incidents.webp', width: 1440, height: 900, alt: 'AlertLens incident list ordered by risk score', caption: 'Incidents ordered by risk.' },
+    ],
     figures: [
       { value: '91.7%', label: 'Incident detection accuracy' },
       { value: '91.4%', label: 'Cluster purity' },
@@ -113,11 +114,10 @@ export const projects: Project[] = [
     kind: 'AI-powered hard-hat detection',
     role: 'Personal project',
     logo: '/projects/safevision-mark.png',
-    shot: {
-      src: '/projects/safevision.webp', width: 714, height: 515,
-      alt: 'A photo of two seated construction workers, shown beside the processed copy with boxes around each person and hard hat',
-      caption: 'Original and processed image. Photo: David Falconer, 1973, U.S. National Archives, public domain.',
-    },
+    shots: [
+      { label: 'Detection', src: '/projects/safevision.webp', width: 714, height: 515, alt: 'A photo of two seated construction workers, shown beside the processed copy with boxes around each person and hard hat', caption: 'Original and processed image. Photo: David Falconer, 1973, U.S. National Archives, public domain.' },
+      { label: 'Reports', src: '/projects/safevision-reports.webp', width: 1189, height: 834, alt: 'SafeVision reports screen listing saved sessions with CSV and PDF export and a note on model limits', caption: 'Saved sessions with CSV and PDF export, from the project repository.' },
+    ],
     figures: [{ value: '83.8%', label: 'Hard hats marked Compliant on a held-out test' }],
     problem: 'Checking by eye that everyone on a site is wearing a hard hat is slow, and it is easy to miss someone.',
     steps: [
@@ -139,6 +139,7 @@ export const projects: Project[] = [
     name: 'RESTOVYN',
     kind: 'Multi-tenant restaurant management SaaS',
     role: 'Professional contribution',
+    shots: [],
     figures: [],
     problem: 'Restaurants juggle billing, table bookings, stock and orders. RESTOVYN brings them into one platform that many restaurants can share.',
     steps: [

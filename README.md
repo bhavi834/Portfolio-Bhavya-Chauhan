@@ -29,6 +29,10 @@ The endpoint validates field types, lengths and email format; checks browser ori
 
 Resend documentation: https://resend.com/docs/dashboard/domains/introduction and https://resend.com/docs/api-reference/emails/send-email
 
+## GitHub activity
+
+The activity section reads the public contribution calendar and repository list for `bhavi834` from GitHub on the server, without a token, and refreshes once a day. If GitHub is unreachable it shows a short notice. The repositories listed are chosen in `app/lib/github.ts`.
+
 ## Content and assets
 
 - `app/data.ts`: all portfolio content (projects, flow steps, experience, skills, achievements, leadership, education).

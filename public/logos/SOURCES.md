@@ -17,5 +17,5 @@ All four organization marks are optimized WebP copies with metadata removed. The
 ## Project images (public/projects)
 
 - `alertlens-mark.svg`: from the AlertLens team repository (`docs/assets`).
-- `alertlens.webp`: screenshot of the public AlertLens demo with its Loghub BGL dataset loaded.
-- `safevision-mark.png` and `safevision.webp`: the SafeVision repository's own logo and README screenshot. The photo is by David Falconer, 1973, U.S. National Archives (NARA 548120), public domain.
+- `alertlens-*.webp`: screenshots of the public AlertLens demo with its Loghub BGL dataset loaded.
+- `safevision-mark.png`, `safevision.webp` and `safevision-reports.webp`: the SafeVision repository's own logo and README screenshots. The photo is by David Falconer, 1973, U.S. National Archives (NARA 548120), public domain.
