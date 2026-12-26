@@ -13,3 +13,9 @@ Downloaded from the organizations' own websites for identification of resume-bac
 - IAESTE: https://iaeste.org/assets/logo-white-8e8d9d10f2f888e749a1e8c2759e79d9632c97257ba60533141f1195760b4ae2.png
 
 All four organization marks are optimized WebP copies with metadata removed. The Manipal logo sits on a light background for contrast; its artwork has not been recolored. The Grid Apps asset is the complete official symbol and wordmark. The combined payload is approximately 26 KB.
+
+## Project images (public/projects)
+
+- `alertlens-mark.svg`: from the AlertLens team repository (`docs/assets`).
+- `alertlens.webp`: screenshot of the public AlertLens demo with its Loghub BGL dataset loaded.
+- `safevision-mark.png` and `safevision.webp`: the SafeVision repository's own logo and README screenshot. The photo is by David Falconer, 1973, U.S. National Archives (NARA 548120), public domain.

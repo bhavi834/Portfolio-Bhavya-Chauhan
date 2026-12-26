@@ -1,5 +1,5 @@
 import { mkdir, writeFile } from 'node:fs/promises';
-const icons = ['python','pytorch','opencv','php','javascript','mysql','cplusplus','c','numpy','pandas','apachespark','react','nextjs','laravel','fastapi','flask','git','linux'];
+const icons = ['python','java','c','cplusplus','javascript','typescript','react','nextjs','nodejs','flask','fastapi','tailwindcss','html5','php','laravel','vitejs','mongodb','mysql','git','postman','vercel','pytorch','opencv','numpy','scikitlearn','vuejs','alpinejs'];
 await mkdir('public/logos', { recursive: true });
 const results = await Promise.allSettled(icons.map(async name => {
   const url = `https://raw.githubusercontent.com/devicons/devicon/v2.17.0/icons/${name}/${name}-original.svg`;

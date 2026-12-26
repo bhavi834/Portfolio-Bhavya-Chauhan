@@ -10,14 +10,14 @@ const source = ts.transpileModule(readFileSync(new URL('../app/api/contact/route
 const good = () => ({ name: 'Test Visitor', email: 'visitor@example.com', subject: 'Portfolio enquiry', message: 'A valid test message for the contact form.', website: '', startedAt: Date.now() - 5000 });
 function handler(env = {}, fetchImpl = async () => { throw new Error('Unexpected email request'); }) {
   const module = { exports: {} };
-  vm.runInNewContext(source, { exports: module.exports, require, process: { env }, Buffer, AbortSignal, URL, fetch: fetchImpl });
+  vm.runInNewContext(source, { console: { error: () => {} }, exports: module.exports, require, process: { env }, Buffer, AbortSignal, URL, fetch: fetchImpl });
   return module.exports.POST;
 }
 function request(data = good(), headers = {}) {
   return new NextRequest('http://localhost:3000/api/contact', { method: 'POST', headers: { 'content-type': 'application/json', origin: 'http://localhost:3000', ...headers }, body: typeof data === 'string' ? data : JSON.stringify(data) });
 }
 test('missing configuration returns an honest setup error', async () => {
-  const response = await handler()(request()); assert.equal(response.status, 503); assert.match((await response.json()).error, /RESEND_API_KEY/);
+  const response = await handler()(request()); assert.equal(response.status, 503); const { error } = await response.json(); assert.match(error, /not set up yet/); assert.doesNotMatch(error, /RESEND/);
 });
 test('rejects malformed, oversized and cross-origin requests', async () => {
   assert.equal((await handler()(request('{'))).status, 400);

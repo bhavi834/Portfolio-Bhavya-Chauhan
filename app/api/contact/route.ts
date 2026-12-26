@@ -51,12 +51,16 @@ export async function POST(request: NextRequest) {
   if (subject.length < 3 || subject.length > 120 || /[\r\n\x00-\x1f]/.test(subject)) return reply('Please enter a subject between 3 and 120 characters.', 400);
   if (message.length < 10 || message.length > 5000 || /\x00/.test(message)) return reply('Please enter a message between 10 and 5,000 characters.', 400);
   const apiKey = process.env.RESEND_API_KEY, from = process.env.RESEND_FROM_EMAIL;
-  if (!apiKey || !from) return reply('Email delivery is not configured. The site owner must set RESEND_API_KEY and RESEND_FROM_EMAIL. Please email bhavyachauhan3112@gmail.com directly.', 503);
+  if (!apiKey || !from) {
+    console.error('Contact form: set RESEND_API_KEY and RESEND_FROM_EMAIL to enable email delivery.');
+    return reply('Email delivery is not set up yet. Please email bhavyachauhan3112@gmail.com directly.', 503);
+  }
   try {
     const response = await fetch('https://api.resend.com/emails', {
       method: 'POST', headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(10000),
       body: JSON.stringify({ from, to: ['bhavyachauhan3112@gmail.com'], reply_to: email, subject: `Portfolio enquiry: ${subject}`, text: `Name: ${name}\nEmail: ${email}\n\n${message}` }),
     });
+    if (!response.ok) console.error(`Contact form: Resend responded with status ${response.status}.`);
     if (!response.ok) return reply('Email delivery is temporarily unavailable. Please email me directly.', 502);
     const result = await response.json();
     if (typeof result.id !== 'string' || !result.id) return reply('Delivery could not be confirmed. Please email me directly.', 502);
