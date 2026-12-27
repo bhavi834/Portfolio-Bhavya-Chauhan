@@ -6,6 +6,7 @@ export const socials = {
 
 export const navLinks = [
   { label: 'Projects', id: 'projects' },
+  { label: 'Research', id: 'research' },
   { label: 'Experience', id: 'experience' },
   { label: 'Stack', id: 'stack' },
   { label: 'Achievements', id: 'achievements' },
@@ -160,6 +161,52 @@ export const projects: Project[] = [
   },
 ];
 
+export type ResearchItem = {
+  id: string;
+  short: string;
+  status: string;
+  title: string;
+  facts: { label: string; value: string; copy?: boolean }[];
+  preview: { file: string; name: string; pages: number; width: number; height: number };
+  links: { label: string; href: string }[];
+};
+
+export const doi = '10.1109/GCON69192.2026.11648915';
+
+export const research: ResearchItem[] = [
+  {
+    id: 'patent',
+    short: 'Patent',
+    status: 'Published Patent Application',
+    title: 'Trend Prediction in Stock Market Using Spike Removal, Candlestick Patterns, and Financial Fundamentals for Investor Profiling',
+    facts: [
+      { label: 'Application number', value: '202611046513 A', copy: true },
+      { label: 'Filed', value: '11 April 2026' },
+      { label: 'Published', value: '22 May 2026' },
+      { label: 'Inventors', value: 'Bhavya Chauhan and Dr Vaishali' },
+      { label: 'Applicant', value: 'Manipal University Jaipur' },
+    ],
+    preview: { file: 'patent-202611046513', name: 'patent journal page', pages: 1, width: 935, height: 1210 },
+    links: [{ label: 'View Patent', href: '/research/patent-202611046513.pdf' }],
+  },
+  {
+    id: 'ieee-paper',
+    short: 'IEEE paper',
+    status: 'IEEE Conference Paper',
+    title: 'Federated Learning with Dynamic Fluid Antennas for Real-Time Edge AI in Autonomous Vehicles',
+    facts: [
+      { label: 'Conference', value: 'IEEE GCON 2026 (IEEE Guwahati Subsection Conference)' },
+      { label: 'Authors', value: 'Rishit Agnihotri, Bhavya Chauhan and Amit Chaurasia' },
+      { label: 'DOI', value: doi, copy: true },
+    ],
+    preview: { file: 'gcon2026-fluid-antennas', name: 'conference paper manuscript', pages: 6, width: 910, height: 1287 },
+    links: [
+      { label: 'View Publication', href: `https://doi.org/${doi}` },
+      { label: 'View Document', href: '/research/gcon2026-fluid-antennas.pdf' },
+    ],
+  },
+];
+
 export const experience = [
   {
     organization: 'grid' as const,
@@ -205,15 +252,20 @@ export const achievements = [
   { key: 'Courses', title: 'Professional courses', detail: 'Certifications across Coursera, IBM, Microsoft and other platforms.', href: 'https://drive.google.com/drive/folders/189JBIMmpF610cYbrOPdIbzodfQOVA86T?usp=sharing' },
 ];
 
-export const leadership = [
+export const leadership: { organization: 'srf' | 'iaeste' | 'manipal'; role: string; place: string; detail?: string }[] = [
   {
-    organization: 'iaeste' as const,
+    organization: 'srf',
+    role: 'Vice President',
+    place: 'Student Research Forum (SRF), Directorate of Research, Manipal University Jaipur',
+  },
+  {
+    organization: 'iaeste',
     role: 'Business Development and Internal Relations Manager',
     place: 'IAESTE India LC MUJ',
     detail: 'Led international exchange initiatives, established global and corporate partnerships, coordinated speaker collaborations, and strengthened cross-border relations and student opportunities.',
   },
   {
-    organization: 'manipal' as const,
+    organization: 'manipal',
     role: 'Student Placement Coordinator',
     place: 'Manipal University Jaipur',
     detail: 'Coordinate placement activities between students and recruiters, managing communication and interview processes. Supported 40+ recruitment drives to date.',

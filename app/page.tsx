@@ -4,7 +4,8 @@ import { TechMarquee } from './components/tech-marquee';
 import { Navigation } from './components/navigation';
 import { OrganizationMark } from './components/organization-mark';
 import { ProjectShowcase } from './components/project-showcase';
-import { CopyEmail } from './components/copy-email';
+import { CopyButton } from './components/copy-button';
+import { Research } from './components/research';
 import { GithubActivity } from './components/github-activity';
 import { PageControls } from './components/page-controls';
 import { SkillChip } from './components/tech';
@@ -59,6 +60,11 @@ export default function Home() {
         <div className="project-list">{projects.map((project, index) => <ProjectShowcase key={project.id} project={project} index={index} />)}</div>
       </section>
 
+      <section id="research" className="wrap section">
+        <SectionHeading label="Patent and publication" title="Research &amp; Publications" />
+        <Research />
+      </section>
+
       <section id="experience" className="wrap section">
         <SectionHeading label="Where I have worked" title="Journey" />
         <ol className="timeline">{experience.map(job => <li key={job.company}>
@@ -92,11 +98,11 @@ export default function Home() {
 
       <section id="leadership" className="wrap section">
         <SectionHeading label="Beyond the code" title="Leadership" />
-        <div className="card-grid two">{leadership.map(item => <article key={item.place} className="card">
+        <div className="card-grid two">{leadership.map(item => <article key={item.place} className={`card leadership-${item.organization}`}>
           <OrganizationMark organization={item.organization} />
           <h3>{item.role}</h3>
           <p className="company">{item.place}</p>
-          <p>{item.detail}</p>
+          {item.detail && <p>{item.detail}</p>}
         </article>)}</div>
       </section>
 
@@ -117,7 +123,7 @@ export default function Home() {
             <p className="section-intro">For a role, a collaboration or a conversation about something you&apos;re building, send me a message.</p>
             <div className="email-row">
               <a className="email-link" href={`mailto:${socials.email}`}>{socials.email}<ArrowUpRight size={17} /></a>
-              <CopyEmail email={socials.email} />
+              <CopyButton value={socials.email} label="Copy email address" />
             </div>
             <div className="contact-socials">
               <a href={socials.linkedin} {...external}><Linkedin size={17} /> LinkedIn</a>

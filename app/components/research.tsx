@@ -1,0 +1,26 @@
+import { ArrowUpRight, FileText } from 'lucide-react';
+import { research } from '../data';
+import { CopyButton } from './copy-button';
+import { DocumentPreview } from './document-preview';
+
+export function Research() {
+  return <>
+    <nav className="research-nav" aria-label="Research items">
+      {research.map(item => <a key={item.id} href={`#${item.id}`}>{item.short}</a>)}
+    </nav>
+    <div className="research-list">{research.map(item => <article key={item.id} id={item.id} className="research-card" aria-labelledby={`${item.id}-title`}>
+      <DocumentPreview title={item.title} preview={item.preview} />
+      <div>
+        <p className="research-status">{item.status}</p>
+        <h3 id={`${item.id}-title`}>{item.title}</h3>
+        <dl className="research-facts">{item.facts.map(fact => <div key={fact.label}>
+          <dt>{fact.label}</dt>
+          <dd>{fact.value}{fact.copy && <CopyButton value={fact.value} label={`Copy ${fact.label}`} />}</dd>
+        </div>)}</dl>
+        <div className="research-actions">{item.links.map((link, index) => <a key={link.href} className={`button small ${index === 0 ? 'primary' : 'secondary'}`} href={link.href} aria-label={`${link.label}: ${item.title}`} target="_blank" rel="noopener noreferrer">
+          {link.label} {link.href.endsWith('.pdf') ? <FileText size={14} aria-hidden="true" /> : <ArrowUpRight size={14} aria-hidden="true" />}
+        </a>)}</div>
+      </div>
+    </article>)}</div>
+  </>;
+}

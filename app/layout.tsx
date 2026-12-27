@@ -1,13 +1,13 @@
 import type { Metadata } from 'next';
 import { DM_Sans, Kanit } from 'next/font/google';
-import { socials } from './data';
+import { doi, research, socials } from './data';
 import { siteOrigin } from './lib/site';
 import './globals.css';
 
 const body = DM_Sans({ subsets: ['latin'], variable: '--font-body' });
 const heading = Kanit({ subsets: ['latin'], weight: ['600', '800'], variable: '--font-heading' });
 const title = 'Bhavya Chauhan | Software Developer & AI/ML Engineer';
-const description = 'Bhavya Chauhan, Software Developer and AI/ML Engineer. Projects AlertLens, SafeVision and RESTOVYN, and internships at Grid Apps LLC and ONGC.';
+const description = 'Bhavya Chauhan, Software Developer and AI/ML Engineer. Projects, a published patent application, an IEEE conference paper and internships at Grid Apps LLC and ONGC.';
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteOrigin),
@@ -31,15 +31,41 @@ const person = {
   sameAs: [socials.github, socials.linkedin],
 };
 
+const [patentRecord, paperRecord] = research;
+const works = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'ScholarlyArticle',
+      headline: paperRecord.title,
+      author: ['Rishit Agnihotri', 'Bhavya Chauhan', 'Amit Chaurasia'].map(name => ({ '@type': 'Person', name })),
+      identifier: { '@type': 'PropertyValue', propertyID: 'DOI', value: doi },
+      sameAs: `https://doi.org/${doi}`,
+      isPartOf: { '@type': 'PublicationEvent', name: '2026 IEEE Guwahati Subsection Conference (GCON)' },
+    },
+    {
+      '@type': 'CreativeWork',
+      name: patentRecord.title,
+      creativeWorkStatus: 'Published patent application',
+      author: ['Bhavya Chauhan', 'Dr Vaishali'].map(name => ({ '@type': 'Person', name })),
+      identifier: { '@type': 'PropertyValue', propertyID: 'Indian patent application number', value: '202611046513 A' },
+      datePublished: '2026-05-22',
+    },
+  ],
+};
+
 // Runs before first paint so a saved light theme does not flash dark.
 const themeScript = "try{if(localStorage.getItem('theme')==='light')document.documentElement.dataset.theme='light'}catch(e){}";
+// Off-screen sections skip layout during the first load only. The first interaction lays out the whole
+// page before any jump is calculated, so navigation links land exactly.
+const layoutScript = "(function(){var d=document.documentElement,e=['pointerdown','keydown','wheel','touchstart'],f=function(){d.dataset.full='';e.forEach(function(n){removeEventListener(n,f,true)})};if(location.hash)f();else e.forEach(function(n){addEventListener(n,f,{capture:true,passive:true})})})()";
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return <html lang="en" data-theme="dark" className={`${body.variable} ${heading.variable}`} suppressHydrationWarning>
-    <head><script dangerouslySetInnerHTML={{ __html: themeScript }} /></head>
+    <head><script dangerouslySetInnerHTML={{ __html: themeScript + ';' + layoutScript }} /></head>
     <body>
       {children}
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(person).replace(/</g, '\\u003c') }} />
+      {[person, works].map((data, index) => <script key={index} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, '\\u003c') }} />)}
     </body>
   </html>;
 }

@@ -14,6 +14,12 @@ Downloaded from the organizations' own websites for identification of resume-bac
 
 All four organization marks are optimized WebP copies with metadata removed. The Manipal logo sits on a light background for contrast; its artwork has not been recolored. The Grid Apps asset is the complete official symbol and wordmark. The combined payload is approximately 26 KB.
 
+- Student Research Forum: `srf.webp`, resized from the `Logo Srf.jpeg` supplied by Bhavya Chauhan.
+
+## Research files (public/research)
+
+Built by scripts/create-research-files.py. The patent PDF is the Patent Office Journal page. The paper PDF is the authors' manuscript with email addresses redacted and the IEEE copyright notice added.
+
 ## Project images (public/projects)
 
 - `alertlens-mark.svg`: from the AlertLens team repository (`docs/assets`).
