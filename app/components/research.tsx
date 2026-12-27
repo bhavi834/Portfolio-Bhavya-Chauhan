@@ -10,9 +10,11 @@ export function Research() {
     </nav>
     <div className="research-list">{research.map(item => <article key={item.id} id={item.id} className="research-card" aria-labelledby={`${item.id}-title`}>
       <DocumentPreview title={item.title} preview={item.preview} />
-      <div>
+      <div className="research-head">
         <p className="research-status">{item.status}</p>
         <h3 id={`${item.id}-title`}>{item.title}</h3>
+      </div>
+      <div className="research-body">
         <dl className="research-facts">{item.facts.map(fact => <div key={fact.label}>
           <dt>{fact.label}</dt>
           <dd>{fact.value}{fact.copy && <CopyButton value={fact.value} label={`Copy ${fact.label}`} />}</dd>

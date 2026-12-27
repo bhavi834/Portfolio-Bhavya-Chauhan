@@ -68,9 +68,11 @@ export default function Home() {
       <section id="experience" className="wrap section">
         <SectionHeading label="Where I have worked" title="Journey" />
         <ol className="timeline">{experience.map(job => <li key={job.company}>
-          <div className="timeline-meta"><p>{job.dates}</p><span>{job.location}</span></div>
-          <article className="card">
+          <div className="timeline-meta">
             <OrganizationMark organization={job.organization} />
+            <div><p>{job.dates}</p><span>{job.location}</span></div>
+          </div>
+          <article className="card">
             <h3>{job.role}</h3>
             <p className="company">{job.company}</p>
             <ul className="bullets">{job.points.map(point => <li key={point}>{point}</li>)}</ul>
@@ -89,11 +91,12 @@ export default function Home() {
 
       <section id="achievements" className="wrap section">
         <SectionHeading label="Awards and certifications" title="Awards" />
-        <ul className="award-list">{achievements.map(item => <li key={item.title}>
+        {/* The first two entries are the hackathon placings, shown larger than the certificates. */}
+        {[{ name: 'award-feature', items: achievements.slice(0, 2) }, { name: 'award-list', items: achievements.slice(2) }].map(group => <ul key={group.name} className={group.name}>{group.items.map(item => <li key={item.title}>
           <span className="award-key">{item.key}</span>
           <div><h3>{item.title}</h3><p>{item.detail}</p></div>
           <a className="text-link" href={item.href} aria-label={`View proof: ${item.title}`} {...external}>View <ArrowUpRight size={14} /></a>
-        </li>)}</ul>
+        </li>)}</ul>)}
       </section>
 
       <section id="leadership" className="wrap section">
