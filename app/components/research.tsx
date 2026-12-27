@@ -1,4 +1,4 @@
-import { ArrowUpRight, FileText } from 'lucide-react';
+import { ArrowUpRight, ChevronDown, FileText } from 'lucide-react';
 import { research } from '../data';
 import { CopyButton } from './copy-button';
 import { DocumentPreview } from './document-preview';
@@ -9,7 +9,9 @@ export function Research() {
       {research.map(item => <a key={item.id} href={`#${item.id}`}>{item.short}</a>)}
     </nav>
     <div className="research-list">{research.map(item => <article key={item.id} id={item.id} className="research-card" aria-labelledby={`${item.id}-title`}>
-      <DocumentPreview title={item.title} preview={item.preview} />
+      {item.preview
+        ? <DocumentPreview title={item.title} document={item.preview} variant="thumb" />
+        : <div className="research-cover" aria-hidden="true"><strong>IEEE<br />GCON</strong><span>2026</span></div>}
       <div className="research-head">
         <p className="research-status">{item.status}</p>
         <h3 id={`${item.id}-title`}>{item.title}</h3>
@@ -19,9 +21,17 @@ export function Research() {
           <dt>{fact.label}</dt>
           <dd>{fact.value}{fact.copy && <CopyButton value={fact.value} label={`Copy ${fact.label}`} />}</dd>
         </div>)}</dl>
-        <div className="research-actions">{item.links.map((link, index) => <a key={link.href} className={`button small ${index === 0 ? 'primary' : 'secondary'}`} href={link.href} aria-label={`${link.label}: ${item.title}`} target="_blank" rel="noopener noreferrer">
-          {link.label} {link.href.endsWith('.pdf') ? <FileText size={14} aria-hidden="true" /> : <ArrowUpRight size={14} aria-hidden="true" />}
-        </a>)}</div>
+        <details className="disclosure">
+          <summary>Abstract, as published <ChevronDown size={15} aria-hidden="true" /></summary>
+          <p>{item.abstract}</p>
+        </details>
+        <div className="research-actions">
+          {item.links.map((link, index) => <a key={link.href} className={`button small ${index === 0 ? 'primary' : 'secondary'}`} href={link.href} aria-label={`${link.label}: ${item.title}`} target="_blank" rel="noopener noreferrer">
+            {link.label} {link.href.endsWith('.pdf') ? <FileText size={14} aria-hidden="true" /> : <ArrowUpRight size={14} aria-hidden="true" />}
+          </a>)}
+          <CopyButton value={item.citation.text} label={`Copy citation: ${item.short}`} text="Cite" />
+          <CopyButton value={item.citation.bibtex} label={`Copy BibTeX: ${item.short}`} text="BibTeX" />
+        </div>
       </div>
     </article>)}</div>
   </>;

@@ -149,14 +149,16 @@ h2 { font-weight: 800; font-size: clamp(48px, 9vw, 112px); line-height: 1; lette
 
 /* Projects: each one carries its own accent colour. On tall wide screens the cards stack. */
 .project-list { display: flex; flex-direction: column; gap: 36px; }
-.project { --tone: var(--accent); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-areas: 'intro preview' 'details preview'; grid-template-rows: auto 1fr; column-gap: 36px; align-items: start; border: 1px solid var(--line); background: var(--surface); border-radius: 28px; padding: 34px; box-shadow: var(--shadow); }
+.project { --tone: var(--accent); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-areas: 'intro preview' 'details preview' 'study study'; grid-template-rows: auto 1fr auto; column-gap: 36px; align-items: start; border: 1px solid var(--line); background: var(--surface); border-radius: 28px; padding: 34px; box-shadow: var(--shadow); }
 .project-alertlens { --tone: var(--alertlens); }
 .project-safevision { --tone: var(--safevision); }
 .project-restovyn { --tone: var(--restovyn); }
-@media (min-width: 1081px) and (min-height: 800px) {
+@media (min-width: 1081px) and (min-height: 860px) {
   .project { position: sticky; top: 84px; min-height: 640px; }
   .project:nth-child(2) { top: 98px; }
   .project:nth-child(3) { top: 112px; }
+  /* A card holding keyboard focus is never left underneath the ones stacked over it. */
+  .project:has(:focus-visible) { z-index: 2; }
 }
 .project-intro { grid-area: intro; }
 .project-details { grid-area: details; }
@@ -265,19 +267,11 @@ h2 { font-weight: 800; font-size: clamp(48px, 9vw, 112px); line-height: 1; lette
 .organization-mark img { width: auto; height: 40px; max-width: 100%; object-fit: contain; }
 /* These marks are dark or colored artwork, so they sit on a light tile. */
 .organization-grid, .organization-ongc, .organization-manipal { background: #f4f3ef; border-radius: 8px; padding: 6px 10px; }
-/* The first leadership card spans the row, with the forum seal beside the text. */
-.card.leadership-srf { grid-column: 1 / -1; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 28px; align-content: center; align-items: center; }
-.leadership-srf .organization-mark { grid-row: span 2; margin: 0; }
-.organization-srf { background: #fff; border-radius: 50%; padding: 4px; }
-.organization-mark.organization-srf img { width: 128px; height: 128px; border-radius: 50%; }
-.leadership-srf h3 { align-self: end; font-size: 26px; }
-.leadership-srf .company { align-self: start; margin: 0; }
 .organization-iaeste { background: #1d2b4f; border-radius: 8px; padding: 6px 10px; }
 
 .skill-row { display: grid; grid-template-columns: 220px 1fr; gap: 20px; padding-block: 22px; border-top: 1px solid var(--line); }
 .skill-row h3 { font-size: 16px; padding-top: 5px; }
 
-.card-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
 
 .award-feature { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 28px; }
 .award-feature li { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; border: 1px solid var(--line); background: var(--surface); border-radius: 20px; padding: 28px; box-shadow: var(--shadow); transition: transform 0.25s, border-color 0.25s; }
@@ -367,7 +361,7 @@ h2 { font-weight: 800; font-size: clamp(48px, 9vw, 112px); line-height: 1; lette
 @keyframes settle { from { transform: translateY(14px); } }
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
 @supports (animation-timeline: view()) {
-  .section-heading, .github-card, .research-card, .award-feature li, .skill-row, .card-grid > .card, .award-list li, .timeline > li, .education-list li { animation: rise linear backwards; animation-timeline: view(); animation-range: entry 0% entry 160px; }
+  .section-heading, .github-card, .research-card, .award-feature li, .skill-row, .leadership-grid > .card, .award-list li, .timeline > li, .education-list li { animation: rise linear backwards; animation-timeline: view(); animation-range: entry 0% entry 160px; }
 }
 
 /* Skip layout work for off-screen sections during the first load. See layoutScript in layout.tsx. */
@@ -387,15 +381,107 @@ html:not([data-full]) :is(#activity, #projects, #research, #experience, #stack, 
 @keyframes grow { to { transform: scaleY(1); } }
 @keyframes appear { from { opacity: 0; visibility: hidden; } }
 
+/* Leadership: three equal cards with identical logo plates. */
+.leadership-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.leadership-grid .card { display: flex; flex-direction: column; padding: 24px; }
+.leadership-grid .organization-mark { width: 100%; height: 104px; justify-content: center; margin: 0 0 20px; padding: 12px; border-radius: 14px; border: 1px solid var(--line); }
+.leadership-grid .organization-mark img { width: auto; height: auto; max-width: 172px; max-height: 46px; }
+.leadership-grid .organization-srf { background: #fff; }
+.leadership-grid .organization-srf img { max-width: 88px; max-height: 88px; border-radius: 50%; }
+.leadership-grid .card p:last-child:not(.company) { font-size: 14px; }
+
+/* Full-width tinted bands give the long page a rhythm. */
+.band { background: color-mix(in srgb, var(--surface) 62%, transparent); border-block: 1px solid var(--line); }
+
+/* Hero: a fine dot field that fades out, and three routes to the evidence. */
+.hero::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background-image: radial-gradient(color-mix(in srgb, var(--text) 20%, transparent) 1px, transparent 1.5px); background-size: 22px 22px; mask-image: radial-gradient(ellipse 60% 48% at 50% 30%, #000, transparent 75%); }
+.proof { display: flex; flex-wrap: wrap; justify-content: center; margin-top: 26px; font-size: 13px; color: var(--muted); }
+.proof li + li::before { content: '/'; margin-inline: 12px; opacity: 0.5; }
+.proof a { border-bottom: 1px solid var(--line); transition: color 0.2s, border-color 0.2s; }
+.proof a:hover { color: var(--text); border-color: var(--accent); }
+
+/* Pill filters, shared by projects and GitHub. */
+.filters { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: -20px 0 32px; }
+.filters.small { justify-content: flex-start; margin: 20px 0 0; }
+.filters button, .topics button { border: 1px solid var(--line); background: var(--surface); border-radius: 99px; padding: 8px 16px; min-height: 38px; font-size: 13px; font-weight: 600; color: var(--muted); transition: color 0.2s, border-color 0.2s, background-color 0.2s; }
+.filters.small button { min-height: 32px; padding: 4px 12px; font-size: 12px; }
+.filters button:hover, .topics button:hover { color: var(--text); border-color: var(--muted); }
+.filters button[aria-pressed='true'], .topics button[aria-pressed='true'] { background: var(--text); border-color: var(--text); color: var(--bg); }
+#project-list[data-filter='ai'] .project:not([data-tags~='ai']), #project-list[data-filter='fullstack'] .project:not([data-tags~='fullstack']), #project-list[data-filter='vision'] .project:not([data-tags~='vision']) { display: none; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Expandable sections. An open case study stops the card stacking so nothing gets covered. */
+.disclosure summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; cursor: pointer; font-weight: 600; font-size: 14px; list-style: none; }
+.disclosure summary::-webkit-details-marker { display: none; }
+.disclosure summary svg { transition: transform 0.25s; }
+.disclosure[open] summary svg { transform: rotate(180deg); }
+.disclosure > p, .case-body { animation: fade 0.3s ease; }
+.disclosure > p { color: var(--muted); font-size: 14px; max-width: 72ch; padding-bottom: 14px; }
+.research-body .disclosure { margin: -8px 0 16px; }
+.case-study { grid-area: study; min-width: 0; margin-top: 24px; border-top: 1px solid var(--line); padding-top: 8px; }
+.case-body h4 { font-size: 15px; text-transform: uppercase; letter-spacing: 0.06em; margin: 20px 0 12px; }
+.decisions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.decisions li { border-left: 2px solid var(--tone); padding-left: 14px; }
+.decisions strong { display: block; font-size: 14px; margin-bottom: 4px; }
+.decisions p { color: var(--muted); font-size: 13.5px; }
+.project-list:has(.case-study[open]) .project { position: relative; top: 0; }
+
+/* Architecture: stages left to right, joined by short connectors. */
+.diagram ol { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 28px; }
+.diagram li { position: relative; display: flex; flex-direction: column; gap: 8px; justify-content: center; border: 1px dashed var(--line); border-radius: 14px; padding: 12px; }
+.diagram li + li::before { content: ''; position: absolute; top: 50%; right: calc(100% + 1px); width: 28px; height: 2px; background: var(--tone); }
+.diagram li > p { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); text-align: center; }
+.diagram button { border: 1px solid var(--line); background: var(--bg); border-radius: 10px; padding: 10px; min-height: 44px; font-size: 13px; font-weight: 600; transition: border-color 0.2s, transform 0.2s, background-color 0.2s; }
+.diagram button:hover { transform: translateY(-2px); border-color: var(--tone); }
+.diagram button[aria-pressed='true'] { border-color: var(--tone); background: color-mix(in srgb, var(--tone) 14%, var(--surface)); }
+.diagram-detail { margin-top: 12px; min-height: 44px; font-size: 14px; color: var(--muted); }
+.diagram-detail strong { color: var(--text); }
+
+/* Research cards without a public manuscript get a plain cover. */
+.research-cover { grid-area: thumb; display: flex; flex-direction: column; justify-content: space-between; aspect-ratio: 3 / 4; padding: 22px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
+.research-cover strong { font: 800 46px/0.95 var(--font-heading), sans-serif; color: var(--accent); }
+.research-cover span { font: 600 22px var(--font-heading), sans-serif; color: var(--muted); }
+.copy-status:empty { position: absolute; }
+
+/* Command palette */
+.palette { width: min(560px, 100% - 24px); max-height: min(560px, 80vh); margin: 12vh auto auto; padding: 0; border: 1px solid var(--line); border-radius: 16px; background: var(--raised); color: var(--text); box-shadow: var(--shadow); overflow: hidden; }
+.palette::backdrop { background: rgba(5, 6, 8, 0.6); backdrop-filter: blur(3px); }
+.palette[open] { animation: drop 0.18s ease; }
+.palette-input { display: flex; align-items: center; gap: 10px; padding: 0 16px; border-bottom: 1px solid var(--line); }
+.palette-input input { flex: 1; min-width: 0; border: 0; background: transparent; padding: 16px 0; font-size: 16px; }
+.palette-input input:focus-visible { outline: 0; }
+.palette-input:focus-within { box-shadow: inset 0 -2px 0 var(--accent); }
+.palette ul { max-height: min(380px, 56vh); overflow-y: auto; padding: 6px; }
+.palette li { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 42px; padding: 8px 12px; border-radius: 10px; cursor: pointer; font-size: 14px; }
+.palette li[aria-selected='true'] { background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
+.palette small { color: var(--muted); }
+.palette-empty { padding: 16px; color: var(--muted); }
+.palette-hint { padding: 9px 16px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+
+/* GitHub tooltip */
+.calendar { position: relative; margin-top: 4px; }
+.calendar-grid span[data-active] { outline: 1.5px solid var(--text); }
+.calendar-tip { position: absolute; z-index: 2; transform: translate(-50%, calc(-100% - 8px)); white-space: nowrap; pointer-events: none; padding: 6px 10px; border-radius: 8px; background: var(--text); color: var(--bg); font-size: 12px; font-weight: 600; }
+
+/* Contact helpers */
+.topics { display: flex; flex-wrap: wrap; gap: 8px; }
+.counter { justify-self: end; font-size: 11.5px; font-weight: 400; color: var(--muted); }
+.mail-fallback { justify-self: start; }
+
 @media (max-width: 1080px) {
-  .desktop-nav { gap: 0; margin-right: 4px; letter-spacing: 0.04em; }
-  .desktop-nav a { padding-inline: 7px; }
-  .project { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'intro' 'preview' 'details'; grid-template-rows: auto; row-gap: 20px; }
+  .project { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'intro' 'preview' 'details' 'study'; grid-template-rows: auto; row-gap: 20px; }
+}
+
+@media (max-width: 1080px) {
+  .desktop-nav { display: none; }
+  .menu-toggle { display: grid; }
 }
 
 @media (max-width: 960px) {
-  .desktop-nav { display: none; }
-  .menu-toggle { display: grid; }
+  .leadership-grid { grid-template-columns: 1fr; }
+  .decisions { grid-template-columns: 1fr; }
+  .diagram ol { grid-auto-flow: row; gap: 18px; }
+  .diagram li + li::before { top: auto; right: auto; bottom: calc(100% + 1px); left: 50%; width: 2px; height: 18px; }
   .stats dl { grid-template-columns: repeat(6, 1fr); }
   .stats dl > div { grid-column: span 2; }
   .stats dl > div:nth-child(n + 4) { grid-column: span 3; border-top: 1px solid var(--line); }
@@ -419,6 +505,11 @@ html:not([data-full]) :is(#activity, #projects, #research, #experience, #stack, 
   .hero-description { text-wrap: pretty; }
   .hero-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; margin-top: 28px; }
   .hero-actions .primary { grid-column: 1 / -1; min-height: 52px; }
+  .hero-actions { grid-template-columns: 1fr 1fr !important; }
+  .proof { justify-content: flex-start; gap: 8px; }
+  .proof li + li::before { content: none; }
+  .proof a { display: inline-block; border: 1px solid var(--line); border-radius: 99px; padding: 6px 12px; }
+  .filters { justify-content: flex-start; }
   .hero-actions .secondary { gap: 6px; padding-inline: 4px; font-size: 13px; }
   .section { padding-block: 56px; }
   .stats { padding-block: 36px 8px; }
@@ -433,17 +524,15 @@ html:not([data-full]) :is(#activity, #projects, #research, #experience, #stack, 
   .project { padding: 20px; border-radius: 22px; }
   .research-card { grid-template-columns: 88px minmax(0, 1fr); grid-template-areas: 'thumb head' 'body body'; column-gap: 14px; padding: 18px; }
   .research-status { padding: 2px 8px; font-size: 10px; }
+  .research-cover { padding: 8px; }
+  .research-cover strong { font-size: 18px; }
+  .research-cover span { font-size: 13px; }
   .research-card h3 { font-size: 17px; margin-top: 10px; text-wrap: pretty; }
   .doc-thumb-label { padding: 6px 2px; font-size: 0; }
   .doc-thumb-label svg { width: 15px; height: 15px; }
   .research-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 16px 0; }
   .research-facts > div:has(.icon-button), .research-facts > div:nth-child(n + 4) { grid-column: 1 / -1; }
-  .research-actions > a { flex: 1; min-height: 46px; gap: 6px; padding-inline: 6px; font-size: 13px; white-space: nowrap; }
-  .card.leadership-srf { column-gap: 16px; row-gap: 12px; }
-  .leadership-srf .organization-mark { grid-row: auto; }
-  .organization-mark.organization-srf img { width: 76px; height: 76px; }
-  .leadership-srf h3 { align-self: center; margin: 0; font-size: 22px; }
-  .leadership-srf .company { grid-column: 1 / -1; }
+  .research-actions > a { flex: 1 1 100%; min-height: 46px; gap: 6px; padding-inline: 6px; font-size: 13px; white-space: nowrap; }
   .preview-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   .preview-tabs button { min-height: 40px; }
   .award-feature { grid-template-columns: 1fr; gap: 12px; margin-bottom: 16px; }
@@ -456,7 +545,7 @@ html:not([data-full]) :is(#activity, #projects, #research, #experience, #stack, 
   .repo-list { grid-template-columns: 1fr; }
   .github-figures dd { font-size: 27px; }
   .contact-section { border-radius: 24px 24px 0 0; padding-block: 64px 48px; }
-  .card-grid, .form-row, .skill-row { grid-template-columns: 1fr; }
+  .form-row, .skill-row { grid-template-columns: 1fr; }
   .skill-row { gap: 10px; }
   .education-list li { grid-template-columns: 1fr; gap: 6px; }
   .award-list li { grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; row-gap: 4px; padding-inline: 4px; }

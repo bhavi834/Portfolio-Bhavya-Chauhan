@@ -73,7 +73,18 @@ export type Project = {
   stack: Skill[];
   result: string[];
   links: { label: string; href: string }[];
+  tags: ProjectTag[];
+  study: { decisions: { title: string; detail: string }[]; limits: string[] };
+  architecture: { stage: string; nodes: { name: string; detail: string }[] }[];
 };
+
+export type ProjectTag = 'ai' | 'fullstack' | 'vision';
+export const projectFilters: { id: ProjectTag | 'all'; label: string }[] = [
+  { id: 'all', label: 'All' },
+  { id: 'ai', label: 'AI and ML' },
+  { id: 'fullstack', label: 'Full stack' },
+  { id: 'vision', label: 'Computer vision' },
+];
 
 export const projects: Project[] = [
   {
@@ -95,8 +106,8 @@ export const projects: Project[] = [
     problem: 'One fault can set off many alerts at once. Teams have to work out which alerts repeat, which belong together and which to handle first.',
     steps: [
       { title: 'Alerts arrive', detail: 'Incoming alerts are processed in real time.' },
-      { title: 'Remove repeats', detail: 'TF-IDF compares alert text to find duplicates.' },
-      { title: 'Group related', detail: 'DBSCAN clusters alerts that occur close in time.' },
+      { title: 'Remove repeats', detail: 'Matching fingerprints collapse repeated firings.' },
+      { title: 'Group related', detail: 'TF-IDF and time distance, clustered with DBSCAN.' },
       { title: 'Score the risk', detail: 'Incidents are scored and matched with past ones.' },
       { title: 'Explain and fix', detail: 'Root cause analysis and AI-suggested remediation.' },
     ],
@@ -107,6 +118,25 @@ export const projects: Project[] = [
     links: [
       { label: 'Team GitHub', href: 'https://github.com/Aditya0105singh/HPE--HACKATHON-ALERT-CORRELATION-DEDUPLICATION' },
       { label: 'Live demo', href: 'https://hpe-hackathon-alert-correlation-ded-eta.vercel.app/' },
+    ],
+    tags: ['ai', 'fullstack'],
+    study: {
+      decisions: [
+        { title: 'Remove repeats before grouping', detail: 'The same check firing on the same service within five minutes is collapsed into one entry, so grouping works on distinct signals.' },
+        { title: 'TF-IDF over a heavier model', detail: 'Alert text is compared with TF-IDF, which is explainable and light enough for a small host.' },
+        { title: 'Time counts as much as text', detail: 'DBSCAN adds a time penalty, so look-alike alerts that fired far apart stay in separate incidents.' },
+      ],
+      limits: ['TF-IDF matches shared vocabulary. It can miss two alerts that describe one failure in different words.'],
+    },
+    architecture: [
+      { stage: 'Input', nodes: [{ name: 'Monitoring alerts', detail: 'Repeated and related alerts arriving from services.' }] },
+      { stage: 'FastAPI backend', nodes: [
+        { name: 'Deduplication', detail: 'Fingerprints of service, check and time window collapse repeats.' },
+        { name: 'Clustering', detail: 'TF-IDF vectors and a time penalty, grouped with DBSCAN.' },
+        { name: 'Risk scoring', detail: 'Incidents are scored, ordered and matched with past ones.' },
+      ] },
+      { stage: 'Language model', nodes: [{ name: 'Groq LLM', detail: 'Summaries, root cause analysis and suggested remediation.' }] },
+      { stage: 'Interface', nodes: [{ name: 'React dashboard', detail: 'Overview, deduplication, topology and incident views.' }] },
     ],
   },
   {
@@ -134,6 +164,30 @@ export const projects: Project[] = [
       'The model is not yet field-validated, so a person checks the results.',
     ],
     links: [],
+    tags: ['ai', 'vision'],
+    study: {
+      decisions: [
+        { title: 'Two detectors, one job each', detail: 'YOLOv8 finds people and a custom YOLOv8 model finds hard hats.' },
+        { title: 'A hat has to be on a head', detail: 'Hats are matched to heads. Each person is marked Compliant or Unknown rather than assumed to be breaking a rule.' },
+        { title: 'A person has the last word', detail: 'Results are saved with history and CSV or PDF reports so they can be checked.' },
+      ],
+      limits: ['The model is not yet field-validated.', 'It detects hard hats only.'],
+    },
+    architecture: [
+      { stage: 'Input', nodes: [
+        { name: 'Image or video', detail: 'Uploaded files.' },
+        { name: 'Live feed', detail: 'Webcam or CCTV.' },
+      ] },
+      { stage: 'Detection', nodes: [
+        { name: 'Person detector', detail: 'YOLOv8 locates each person in the frame.' },
+        { name: 'Hard hat detector', detail: 'A custom YOLOv8 model detects the hats.' },
+        { name: 'Head matching', detail: 'Hats are matched to heads to mark each person Compliant or Unknown.' },
+      ] },
+      { stage: 'Flask web app', nodes: [
+        { name: 'History and reports', detail: 'Saved sessions with CSV and PDF export.' },
+        { name: 'Human review', detail: 'A person checks the results.' },
+      ] },
+    ],
   },
   {
     id: 'restovyn',
@@ -158,8 +212,33 @@ export const projects: Project[] = [
     links: [
       { label: 'Live site', href: 'https://restovyn.com/' },
     ],
+    tags: ['fullstack'],
+    study: {
+      decisions: [
+        { title: 'One platform, many restaurants', detail: 'A multi-tenant application, so restaurants share the platform.' },
+        { title: 'Laravel at the centre', detail: 'Livewire and Blade render the interface, with Vue and Alpine for interaction.' },
+        { title: 'Built for different markets', detail: 'Customizable themes, multilingual and right-to-left layouts, and automated testing.' },
+      ],
+      limits: ['A professional contribution. The code and internal details are not public.'],
+    },
+    architecture: [
+      { stage: 'People', nodes: [
+        { name: 'Customers', detail: 'Reserve a table or order, signed in or as a guest.' },
+        { name: 'Restaurant staff', detail: 'Work from dashboards, inventory and the kitchen view.' },
+      ] },
+      { stage: 'Laravel application', nodes: [
+        { name: 'Reservations and orders', detail: 'Bookings, orders and point of sale.' },
+        { name: 'Payments', detail: 'Payment workflows handle the transaction.' },
+        { name: 'Kitchen and inventory', detail: 'Orders reach the kitchen and stock is tracked.' },
+      ] },
+      { stage: 'Data', nodes: [{ name: 'MySQL or MariaDB', detail: 'The application database.' }] },
+    ],
   },
 ];
+
+export type DocumentPages = { name: string; pages: { src: string; width: number; height: number }[] };
+
+export const resume: DocumentPages = { name: 'resume', pages: [{ src: '/resume/page-1.webp', width: 993, height: 1404 }] };
 
 export type ResearchItem = {
   id: string;
@@ -167,7 +246,9 @@ export type ResearchItem = {
   status: string;
   title: string;
   facts: { label: string; value: string; copy?: boolean }[];
-  preview: { file: string; name: string; pages: number; width: number; height: number };
+  abstract: string;
+  citation: { text: string; bibtex: string };
+  preview?: DocumentPages;
   links: { label: string; href: string }[];
 };
 
@@ -186,7 +267,12 @@ export const research: ResearchItem[] = [
       { label: 'Inventors', value: 'Bhavya Chauhan and Dr Vaishali' },
       { label: 'Applicant', value: 'Manipal University Jaipur' },
     ],
-    preview: { file: 'patent-202611046513', name: 'patent journal page', pages: 1, width: 935, height: 1210 },
+    abstract: 'The present invention relates to a system and a method for predicting stock market trends using a hybrid machine learning framework integrating data preprocessing, technical pattern analysis, and financial fundamentals. The method comprises acquiring raw stock price data and applying spike removal techniques to eliminate noise and anomalies, thereby improving data quality. Technical features are extracted through the identification of candlestick patterns to capture short-term market behavior. These features are combined with financial indicators including price-to-earnings ratio, earnings per share, revenue growth, and market sentiment, to construct comprehensive input profiles. A hybrid predictive model is implemented, comprising a Long Short-Term Memory (LSTM) neural network for temporal sequence learning and a Random Forest regressor for modeling non-linear relationships. The outputs of the models are integrated to enhance prediction accuracy and reduce forecasting error. The system provides stable and reliable trend predictions, enabling informed investment decision-making across diverse investor profiles.',
+    citation: {
+      text: 'B. Chauhan and Vaishali, "Trend Prediction in Stock Market Using Spike Removal, Candlestick Patterns, and Financial Fundamentals for Investor Profiling," Indian Patent Application 202611046513 A, published 22 May 2026.',
+      bibtex: '@misc{chauhan2026trend,\n  author = {Chauhan, Bhavya and Vaishali},\n  title = {Trend Prediction in Stock Market Using Spike Removal, Candlestick Patterns, and Financial Fundamentals for Investor Profiling},\n  howpublished = {Indian Patent Application 202611046513 A},\n  year = {2026},\n  note = {Published 22 May 2026}\n}',
+    },
+    preview: { name: 'patent journal page', pages: [{ src: '/research/patent-202611046513-1.webp', width: 935, height: 1210 }] },
     links: [{ label: 'View Patent', href: '/research/patent-202611046513.pdf' }],
   },
   {
@@ -199,10 +285,13 @@ export const research: ResearchItem[] = [
       { label: 'Authors', value: 'Rishit Agnihotri, Bhavya Chauhan and Amit Chaurasia' },
       { label: 'DOI', value: doi, copy: true },
     ],
-    preview: { file: 'gcon2026-fluid-antennas', name: 'conference paper manuscript', pages: 6, width: 910, height: 1287 },
+    abstract: 'In the current paper, one of the solutions to the problem is suggested: the combination of federated learning (FL) and dynamic fluid antenna (FA) to provide reliable, low-latency, and privacy-preserving edge intelligence in autonomous vehicle (AV) networks. The main aim is to improve FL convergence and communication efficiency in highly dynamic wireless vehicular conditions. To guarantee this, every vehicle will have a reconfigurable fluid antenna that will change its geometry to achieve maximum uplink signal-to-noise ratio (SNR) when transmitting the model. The given framework is deployed with the help of SUMO, NS-3, and TensorFlow and hardware tested with the help of a Raspberry Pi-based microfluidic antenna prototype. The experimental findings indicate that it is 4.5% more accurate on the global model, 18% lesser in communication latency and 14% more energy-efficient than the static antenna baselines. Moreover, the addition of the concept of differential privacy (ε = 0.8) and the concept of spatial diversity created by the antenna does not decrease the accuracy of the membership inference attack by 64.2% to 57.4%. The new direction of adaptive federated learning of intelligent transportation systems through wireless awareness is proposed in the system.',
+    citation: {
+      text: 'R. Agnihotri, B. Chauhan and A. Chaurasia, "Federated Learning with Dynamic Fluid Antennas for Real-Time Edge AI in Autonomous Vehicles," 2026 IEEE Guwahati Subsection Conference (GCON), 2026, doi: 10.1109/GCON69192.2026.11648915.',
+      bibtex: '@inproceedings{agnihotri2026federated,\n  author = {Agnihotri, Rishit and Chauhan, Bhavya and Chaurasia, Amit},\n  title = {Federated Learning with Dynamic Fluid Antennas for Real-Time Edge AI in Autonomous Vehicles},\n  booktitle = {2026 IEEE Guwahati Subsection Conference (GCON)},\n  year = {2026},\n  doi = {10.1109/GCON69192.2026.11648915}\n}',
+    },
     links: [
       { label: 'View Publication', href: `https://doi.org/${doi}` },
-      { label: 'View Document', href: '/research/gcon2026-fluid-antennas.pdf' },
     ],
   },
 ];

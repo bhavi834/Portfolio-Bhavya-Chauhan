@@ -18,7 +18,7 @@ All four organization marks are optimized WebP copies with metadata removed. The
 
 ## Research files (public/research)
 
-Built by scripts/create-research-files.py. The patent PDF is the Patent Office Journal page. The paper PDF is the authors' manuscript with email addresses redacted and the IEEE copyright notice added.
+Built by scripts/create-research-files.py. The patent PDF is the Patent Office Journal page. The conference manuscript is not published while permission is pending; the site links to its DOI only.
 
 ## Project images (public/projects)
 

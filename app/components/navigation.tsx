@@ -2,12 +2,8 @@
 import { Menu, Moon, Sun, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { navLinks } from '../data';
-
-function toggleTheme() {
-  const theme = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
-  document.documentElement.dataset.theme = theme;
-  try { localStorage.setItem('theme', theme); } catch { /* Storage can be blocked; the toggle still works. */ }
-}
+import { CommandPalette } from './command-palette';
+import { toggleTheme } from './theme';
 
 export function Navigation() {
   const [open, setOpen] = useState(false);
@@ -29,7 +25,7 @@ export function Navigation() {
     const close = (event: KeyboardEvent) => {
       if (event.key === 'Escape') { setOpen(false); document.getElementById('menu-toggle')?.focus(); }
     };
-    const desktop = window.matchMedia('(min-width: 961px)');
+    const desktop = window.matchMedia('(min-width: 1081px)');
     const closeOnDesktop = () => { if (desktop.matches) setOpen(false); };
     window.addEventListener('keydown', close);
     desktop.addEventListener('change', closeOnDesktop);
@@ -44,6 +40,7 @@ export function Navigation() {
     <nav className="wrap nav" aria-label="Main navigation">
       <a className="logo" href="#home" aria-label="Bhavya Chauhan, home" onClick={() => setOpen(false)}>bc<span>.</span></a>
       <div className="desktop-nav">{links}</div>
+      <CommandPalette />
       <button type="button" className="icon-button theme-toggle" aria-label="Switch between light and dark theme" onClick={toggleTheme}>
         <Sun className="sun" size={18} /><Moon className="moon" size={18} />
       </button>

@@ -4,11 +4,13 @@ and links to private repositories, and bring wording in line with the website.
 Usage: python scripts/create-public-resume.py "path/to/private-resume.pdf"
 Requires: pip install pymupdf pymupdf-fonts
 """
+import io
 import re
 import sys
 from pathlib import Path
 
 import pymupdf
+from PIL import Image
 
 PHONE = re.compile(r'(?:\+91[\s-]?)?\b[6-9]\d{4}[\s-]?\d{5}\b')
 # Only these GitHub addresses may stay. Any other repository link is treated as private.
@@ -121,4 +123,9 @@ assert not any(is_private_repo(link.get('uri') or '') for page in check for link
 assert set(re.findall(r'github\.com/[\w.-]+/[\w.-]+', text)) == set(), 'A repository address is written out in the resume.'
 for stale in ('safety vest', 'violation alerts', 'Next.js,HTML', 'PPE Detection', 'ACHIVEMENTS'):
     assert stale not in text, f'Outdated wording is still in the public resume: {stale}'
+# Page images for the on-site resume preview, taken from the checked public copy.
+previews = target.parent / 'resume'
+previews.mkdir(exist_ok=True)
+for number, page in enumerate(check, 1):
+    Image.open(io.BytesIO(page.get_pixmap(dpi=120).tobytes('png'))).save(previews / f'page-{number}.webp', quality=82, method=6)
 print(f'Wrote {target.name} ({len(check)} page); no phone number found.')

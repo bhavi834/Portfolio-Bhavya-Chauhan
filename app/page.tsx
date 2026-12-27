@@ -8,8 +8,10 @@ import { CopyButton } from './components/copy-button';
 import { Research } from './components/research';
 import { GithubActivity } from './components/github-activity';
 import { PageControls } from './components/page-controls';
+import { DocumentPreview } from './components/document-preview';
+import { ProjectFilters } from './components/project-filters';
 import { SkillChip } from './components/tech';
-import { achievements, education, experience, leadership, marqueeRows, projects, skillGroups, socials, stats } from './data';
+import { achievements, education, experience, leadership, marqueeRows, projects, resume, skillGroups, socials, stats } from './data';
 
 const external = { target: '_blank', rel: 'noopener noreferrer' };
 
@@ -36,9 +38,15 @@ export default function Home() {
           <div className="hero-actions">
             <a className="button primary" href="#projects">View projects <ArrowUpRight size={17} /></a>
             <a className="button secondary" href="/Bhavya-Chauhan-Resume.pdf" download>Resume <Download size={16} /></a>
+            <DocumentPreview title="Bhavya Chauhan" document={resume} variant="button" openOn="portfolio:resume" />
             <a className="button secondary" href={socials.github} {...external}><Github size={17} /> GitHub</a>
             <a className="button secondary" href={socials.linkedin} {...external}><Linkedin size={17} /> LinkedIn</a>
           </div>
+          <ul className="proof" aria-label="Research and experience">
+            <li><a href="#patent">Published patent application</a></li>
+            <li><a href="#ieee-paper">IEEE conference paper</a></li>
+            <li><a href="#experience">{experience.length} internships</a></li>
+          </ul>
         </div>
         <TechMarquee rows={marqueeRows} />
       </section>
@@ -57,12 +65,15 @@ export default function Home() {
 
       <section id="projects" className="wrap section">
         <SectionHeading label="What I have built" title="Projects" intro="The problem, the result and a preview you can click through." />
-        <div className="project-list">{projects.map((project, index) => <ProjectShowcase key={project.id} project={project} index={index} />)}</div>
+        <ProjectFilters />
+        <div id="project-list" className="project-list">{projects.map((project, index) => <ProjectShowcase key={project.id} project={project} index={index} />)}</div>
       </section>
 
-      <section id="research" className="wrap section">
+      <section id="research" className="section band">
+        <div className="wrap">
         <SectionHeading label="Patent and publication" title="Research &amp; Publications" />
         <Research />
+        </div>
       </section>
 
       <section id="experience" className="wrap section">
@@ -81,12 +92,14 @@ export default function Home() {
         </li>)}</ol>
       </section>
 
-      <section id="stack" className="wrap section">
+      <section id="stack" className="section band">
+        <div className="wrap">
         <SectionHeading label="Tools I use" title="Toolkit" />
         <div className="skill-groups">{skillGroups.map(group => <div key={group.title} className="skill-row">
           <h3>{group.title}</h3>
           <ul className="chips">{group.skills.map(skill => <SkillChip key={skill.name} skill={skill} />)}</ul>
         </div>)}</div>
+        </div>
       </section>
 
       <section id="achievements" className="wrap section">
@@ -101,7 +114,7 @@ export default function Home() {
 
       <section id="leadership" className="wrap section">
         <SectionHeading label="Beyond the code" title="Leadership" />
-        <div className="card-grid two">{leadership.map(item => <article key={item.place} className={`card leadership-${item.organization}`}>
+        <div className="leadership-grid">{leadership.map(item => <article key={item.place} className="card">
           <OrganizationMark organization={item.organization} />
           <h3>{item.role}</h3>
           <p className="company">{item.place}</p>
