@@ -11,6 +11,7 @@ export async function GithubActivity() {
       <div><h3>bhavi834</h3><p>Public activity on GitHub, refreshed daily</p></div>
       <a className="button secondary small" href={socials.github} target="_blank" rel="noopener noreferrer">View profile <ArrowUpRight size={14} /></a>
     </div>
-    <GithubExplorer days={days} repos={repos} />
+    {/* Dates are consecutive, so only the first one is sent to the browser. */}
+    <GithubExplorer start={days[0]?.date ?? ''} counts={days.map(day => day.count)} levels={days.map(day => day.level).join('')} repos={repos} />
   </div>;
 }

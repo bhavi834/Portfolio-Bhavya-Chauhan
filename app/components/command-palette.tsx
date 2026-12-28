@@ -4,7 +4,14 @@ import { useEffect, useRef, useState } from 'react';
 import { navLinks, projects, research, socials } from '../data';
 import { toggleTheme } from './theme';
 
-type Command = { group: string; label: string; keywords?: string; run: () => void };
+type Command = { group: string; label: string; keywords?: string; keys?: string; run: () => void };
+
+// After "g", one of these letters jumps to a section.
+const jumps: Record<string, string> = { p: 'projects', r: 'research', e: 'experience', c: 'contact' };
+const jumpKey = (id: string) => Object.keys(jumps).find(key => jumps[key] === id);
+// Single-key shortcuts can be switched off, since they can clash with assistive tools.
+const shortcutsOn = () => { try { return localStorage.getItem('shortcuts') !== 'off'; } catch { return true; } };
+const flipShortcuts = () => { try { localStorage.setItem('shortcuts', shortcutsOn() ? 'off' : 'on'); } catch { /* Storage can be blocked. */ } };
 
 function goTo(id: string) {
   window.dispatchEvent(new Event('portfolio:show-all'));
@@ -16,12 +23,12 @@ function goTo(id: string) {
 const open = (href: string) => window.open(href, '_blank', 'noopener,noreferrer');
 
 const commands: Command[] = [
-  ...navLinks.map(link => ({ group: 'Go to', label: link.label, run: () => goTo(link.id) })),
+  ...navLinks.map(link => ({ group: 'Go to', label: link.label, keys: jumpKey(link.id) && `g ${jumpKey(link.id)}`, run: () => goTo(link.id) })),
   ...projects.map(project => ({ group: 'Projects', label: project.name, keywords: `${project.kind} ${project.stack.map(skill => skill.name).join(' ')}`, run: () => goTo(`project-${project.id}`) })),
   ...research.map(item => ({ group: 'Research', label: item.short, keywords: item.title, run: () => goTo(item.id) })),
   { group: 'Actions', label: 'Preview resume', keywords: 'cv', run: () => window.dispatchEvent(new Event('portfolio:resume')) },
   { group: 'Actions', label: 'Download resume', keywords: 'cv pdf', run: () => { const link = document.createElement('a'); link.href = '/Bhavya-Chauhan-Resume.pdf'; link.download = ''; link.click(); } },
-  { group: 'Actions', label: 'Switch theme', keywords: 'dark light', run: toggleTheme },
+  { group: 'Actions', label: 'Switch theme', keywords: 'dark light', keys: 't', run: toggleTheme },
   { group: 'Actions', label: 'Copy email address', keywords: 'contact mail', run: () => { navigator.clipboard.writeText(socials.email).catch(() => goTo('contact')); } },
   { group: 'Actions', label: 'Open GitHub', run: () => open(socials.github) },
   { group: 'Actions', label: 'Open LinkedIn', run: () => open(socials.linkedin) },
@@ -33,11 +40,13 @@ export function CommandPalette() {
   const [query, setQuery] = useState('');
   const [index, setIndex] = useState(0);
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-  const found = commands.filter(command => words.every(word => `${command.group} ${command.label} ${command.keywords ?? ''}`.toLowerCase().includes(word)));
+  const [single, setSingle] = useState(true);
+  const all: Command[] = [...commands, { group: 'Actions', label: `Turn single-key shortcuts ${single ? 'off' : 'on'}`, keywords: 'keyboard help', run: flipShortcuts }];
+  const found = all.filter(command => words.every(word => `${command.group} ${command.label} ${command.keywords ?? ''}`.toLowerCase().includes(word)));
   const active = Math.min(index, found.length - 1);
 
   function show() {
-    setQuery(''); setIndex(0); setVisible(true);
+    setQuery(''); setIndex(0); setVisible(true); setSingle(shortcutsOn());
     if (!dialog.current?.open) dialog.current?.showModal();
   }
   function choose(command: Command) {
@@ -46,11 +55,20 @@ export function CommandPalette() {
   }
 
   useEffect(() => {
+    let leader = 0;
     const shortcut = (event: KeyboardEvent) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
         if (dialog.current?.open) dialog.current.close(); else show();
+        return;
       }
+      const typing = (event.target as HTMLElement).closest?.('input, textarea, select, [contenteditable="true"]');
+      if (event.ctrlKey || event.metaKey || event.altKey || event.repeat || typing || document.querySelector('dialog[open]') || !shortcutsOn()) return;
+      const key = event.key.toLowerCase();
+      if (key === '/' || key === '?') { event.preventDefault(); show(); }
+      else if (Date.now() - leader < 1200 && jumps[key]) { event.preventDefault(); leader = 0; goTo(jumps[key]); }
+      else if (key === 'g') leader = Date.now();
+      else if (key === 't') toggleTheme();
     };
     window.addEventListener('keydown', shortcut);
     return () => window.removeEventListener('keydown', shortcut);
@@ -74,10 +92,10 @@ export function CommandPalette() {
           <input autoFocus role="combobox" aria-expanded="true" aria-controls="command-list" aria-activedescendant={found[active] ? `command-${active}` : undefined} aria-label="Search sections, projects and actions" placeholder="Search sections, projects, actions" value={query} onChange={event => { setQuery(event.target.value); setIndex(0); }} onKeyDown={keys} />
         </label>
         <ul id="command-list" role="listbox" aria-label="Results">{found.map((command, position) => <li key={`${command.group}-${command.label}`} id={`command-${position}`} role="option" aria-selected={position === active} onPointerMove={() => setIndex(position)} onClick={() => choose(command)}>
-          <span>{command.label}</span><small>{command.group}</small>
+          <span>{command.label}</span><small>{command.keys && single && <kbd>{command.keys}</kbd>}{command.group}</small>
         </li>)}</ul>
         {found.length === 0 && <p className="palette-empty">Nothing matches that search.</p>}
-        <p className="palette-hint">Arrow keys to move, Enter to open, Esc to close</p>
+        <p className="palette-hint">Arrow keys to move, Enter to open, Esc to close{single && ', / to search from anywhere'}</p>
       </div>}
     </dialog>
   </>;

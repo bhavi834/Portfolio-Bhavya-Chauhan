@@ -86,6 +86,13 @@ export const projectFilters: { id: ProjectTag | 'all'; label: string }[] = [
   { id: 'vision', label: 'Computer vision' },
 ];
 
+/** Real results that take turns under the hero buttons. */
+export const highlights = [
+  { id: 'project-alertlens', name: 'AlertLens', text: '91.7% incident detection accuracy' },
+  { id: 'project-safevision', name: 'SafeVision', text: '83.8% of hard hats marked Compliant on a held-out test' },
+  { id: 'ieee-paper', name: 'IEEE GCON 2026', text: 'a paper on federated learning with fluid antennas' },
+];
+
 export const projects: Project[] = [
   {
     id: 'alertlens',

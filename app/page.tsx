@@ -11,7 +11,8 @@ import { PageControls } from './components/page-controls';
 import { DocumentPreview } from './components/document-preview';
 import { ProjectFilters } from './components/project-filters';
 import { SkillChip } from './components/tech';
-import { achievements, education, experience, leadership, marqueeRows, projects, resume, skillGroups, socials, stats } from './data';
+import { HeroGlow } from './components/hero-glow';
+import { achievements, education, experience, highlights, leadership, marqueeRows, projects, resume, skillGroups, socials, stats } from './data';
 
 const external = { target: '_blank', rel: 'noopener noreferrer' };
 
@@ -30,6 +31,7 @@ export default function Home() {
     <PageControls />
     <main id="main">
       <section id="home" className="hero">
+        <HeroGlow />
         <div className="wrap hero-inner">
           <p className="availability"><span /> Open to opportunities</p>
           <h1>Bhavya <span>Chauhan</span></h1>
@@ -47,6 +49,9 @@ export default function Home() {
             <li><a href="#ieee-paper">IEEE conference paper</a></li>
             <li><a href="#experience">{experience.length} internships</a></li>
           </ul>
+          <ul className="highlights" aria-label="Recent results">{highlights.map(item => <li key={item.id}>
+            <a href={`#${item.id}`}><strong>{item.name}</strong> {item.text} <ArrowUpRight size={13} aria-hidden="true" /></a>
+          </li>)}</ul>
         </div>
         <TechMarquee rows={marqueeRows} />
       </section>

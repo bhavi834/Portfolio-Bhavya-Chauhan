@@ -1,24 +1,39 @@
 'use client';
-import { useRef, useState } from 'react';
-import type { ContributionDay, Repository } from '../lib/github';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import type { Repository } from '../lib/github';
+
+type ContributionDay = { date: string; level: number; count: number };
 
 const format = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 const month = new Intl.DateTimeFormat('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' });
 const describe = (day: ContributionDay) => `${day.count} ${day.count === 1 ? 'contribution' : 'contributions'} on ${format.format(new Date(day.date))}`;
 const ranges = [{ days: 0, label: 'Past year', words: 'in the past year' }, { days: 182, label: '6 months', words: 'in six months' }, { days: 91, label: '3 months', words: 'in three months' }];
 
-export function GithubExplorer({ days, repos }: { days: ContributionDay[]; repos: Repository[] }) {
+type Props = { start: string; counts: number[]; levels: string; repos: Repository[] };
+
+export function GithubExplorer({ start, counts, levels, repos }: Props) {
+  const days = useMemo(() => counts.map((count, index) => ({ date: new Date(Date.parse(start) + index * 86_400_000).toISOString().slice(0, 10), level: Number(levels[index]), count })), [start, counts, levels]);
   const [range, setRange] = useState(ranges[0]);
   const [language, setLanguage] = useState('All');
   const [tip, setTip] = useState<{ index: number; x: number; y: number } | null>(null);
   const box = useRef<HTMLDivElement>(null);
-  const shown = range.days ? days.slice(-range.days) : days;
+  const shown = useMemo(() => range.days ? days.slice(-range.days) : days, [days, range]);
   const total = shown.reduce((sum, day) => sum + day.count, 0);
   const active = shown.filter(day => day.count > 0).length;
   const languages = ['All', ...new Set(repos.flatMap(repo => repo.language ? [repo.language] : []))];
   const listed = repos.filter(repo => language === 'All' || repo.language === language);
   // The first column starts on Sunday, so later first days are padded.
   const offset = shown.length ? new Date(shown[0].date).getUTCDay() : 0;
+  // A year is 365 squares. Writing them as markup means React has one node to hydrate, not hundreds.
+  const cells = useMemo(() => ({ __html: '<span></span>'.repeat(offset) + shown.map((day, index) => `<span data-level="${day.level}" data-index="${index}"></span>`).join('') }), [shown, offset]);
+  const streak = shown.reduce((run, day) => { const now = day.count > 0 ? run.now + 1 : 0; return { now, best: Math.max(run.best, now) }; }, { now: 0, best: 0 }).best;
+
+  useEffect(() => {
+    if (!tip) return;
+    const cell = box.current?.querySelector(`[data-index="${tip.index}"]`);
+    cell?.setAttribute('data-active', 'true');
+    return () => cell?.removeAttribute('data-active');
+  }, [tip, cells]);
 
   function point(index: number) {
     const cell = box.current?.querySelector<HTMLElement>(`[data-index="${index}"]`);
@@ -45,13 +60,11 @@ export function GithubExplorer({ days, repos }: { days: ContributionDay[]; repos
         <div><dt>contributions {range.words}</dt><dd>{total.toLocaleString('en-IN')}</dd></div>
         <div><dt>days with a contribution</dt><dd>{active}</dd></div>
         <div><dt>most in one day</dt><dd>{Math.max(0, ...shown.map(day => day.count))}</dd></div>
+        <div><dt>days in the longest streak</dt><dd>{streak}</dd></div>
       </dl>
       <div className="calendar" ref={box}>
         <div className="calendar-scroll" tabIndex={0} role="group" aria-label={`Contribution calendar: ${total} contributions on ${active} days ${range.words}. Use the arrow keys to read single days.`} onKeyDown={keys} onBlur={() => setTip(null)}>
-          <div className="calendar-grid" onPointerOver={hover} onClick={hover} onPointerLeave={() => setTip(null)}>
-            {Array.from({ length: offset }, (_, index) => <span key={index} />)}
-            {shown.map((day, index) => <span key={day.date} data-level={day.level} data-index={index} data-active={tip?.index === index || undefined} />)}
-          </div>
+          <div className="calendar-grid" onPointerOver={hover} onClick={hover} onPointerLeave={() => setTip(null)} dangerouslySetInnerHTML={cells} />
         </div>
         {tip && shown[tip.index] && <p className="calendar-tip" style={{ left: tip.x, top: tip.y }} aria-hidden="true">{describe(shown[tip.index])}</p>}
         <p className="calendar-readout" role="status">{tip && shown[tip.index] ? describe(shown[tip.index]) : 'Hover, tap or use the arrow keys to read a day.'}</p>
