@@ -86,11 +86,12 @@ export const projectFilters: { id: ProjectTag | 'all'; label: string }[] = [
   { id: 'vision', label: 'Computer vision' },
 ];
 
-/** Real results that take turns under the hero buttons. */
+/** The index beside the name: real results and records, each linking to its evidence. */
 export const highlights = [
-  { id: 'project-alertlens', name: 'AlertLens', text: '91.7% incident detection accuracy' },
-  { id: 'project-safevision', name: 'SafeVision', text: '83.8% of hard hats marked Compliant on a held-out test' },
-  { id: 'ieee-paper', name: 'IEEE GCON 2026', text: 'a paper on federated learning with fluid antennas' },
+  { id: 'project-alertlens', name: 'AlertLens', value: '91.7%', text: 'incident detection accuracy' },
+  { id: 'project-safevision', name: 'SafeVision', value: '83.8%', text: 'of hard hats marked Compliant on a held-out test' },
+  { id: 'patent', name: 'Patent application', value: '2026', text: 'published on 22 May' },
+  { id: 'ieee-paper', name: 'IEEE GCON 2026', value: 'DOI', text: 'federated learning with fluid antennas' },
 ];
 
 export const projects: Project[] = [
@@ -243,9 +244,9 @@ export const projects: Project[] = [
   },
 ];
 
-export type DocumentPages = { name: string; pages: { src: string; width: number; height: number }[] };
+export type DocumentPages = { name: string; file?: string; pages: { src: string; width: number; height: number }[] };
 
-export const resume: DocumentPages = { name: 'resume', pages: [{ src: '/resume/page-1.webp', width: 993, height: 1404 }] };
+export const resume: DocumentPages = { name: 'resume', file: '/Bhavya-Chauhan-Resume.pdf', pages: [{ src: '/resume/page-1.webp', width: 993, height: 1404 }] };
 
 export type ResearchItem = {
   id: string;
@@ -279,7 +280,7 @@ export const research: ResearchItem[] = [
       text: 'B. Chauhan and Vaishali, "Trend Prediction in Stock Market Using Spike Removal, Candlestick Patterns, and Financial Fundamentals for Investor Profiling," Indian Patent Application 202611046513 A, published 22 May 2026.',
       bibtex: '@misc{chauhan2026trend,\n  author = {Chauhan, Bhavya and Vaishali},\n  title = {Trend Prediction in Stock Market Using Spike Removal, Candlestick Patterns, and Financial Fundamentals for Investor Profiling},\n  howpublished = {Indian Patent Application 202611046513 A},\n  year = {2026},\n  note = {Published 22 May 2026}\n}',
     },
-    preview: { name: 'patent journal page', pages: [{ src: '/research/patent-202611046513-1.webp', width: 935, height: 1210 }] },
+    preview: { name: 'patent journal page', file: '/research/patent-202611046513.pdf', pages: [{ src: '/research/patent-202611046513-1.webp', width: 935, height: 1210 }] },
     links: [{ label: 'View Patent', href: '/research/patent-202611046513.pdf' }],
   },
   {

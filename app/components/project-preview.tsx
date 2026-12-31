@@ -1,12 +1,21 @@
 'use client';
+import dynamic from 'next/dynamic';
 import Image from 'next/image';
 import { ChevronLeft, ChevronRight, Maximize2, X } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Project } from '../data';
 
-/** Tabs over real screenshots, a full-screen viewer and a clickable walkthrough of the workflow. */
+// Demos are fetched only when someone opens one.
+const demos = {
+  alertlens: dynamic(() => import('./demos/alertlens-demo'), { ssr: false }),
+  safevision: dynamic(() => import('./demos/safevision-demo'), { ssr: false }),
+  restovyn: dynamic(() => import('./demos/restovyn-demo'), { ssr: false }),
+};
+
+/** Tabs over real screenshots, a demo on sample data, a full-screen viewer and a clickable walkthrough of the workflow. */
 export function ProjectPreview({ id, name, shots, steps }: Pick<Project, 'id' | 'name' | 'shots' | 'steps'>) {
-  const labels = [...shots.map(shot => shot.label), 'How it works'];
+  const labels = [...shots.map(shot => shot.label), 'How it works', 'Try it'];
+  const Demo = demos[id];
   const [tab, setTab] = useState(0);
   const [step, setStep] = useState(0);
   // Screenshots stay mounted once viewed, so switching cross-fades without reloading.
@@ -31,6 +40,12 @@ export function ProjectPreview({ id, name, shots, steps }: Pick<Project, 'id' | 
     tabs.current[index]?.focus();
   }
 
+  useEffect(() => {
+    const open = (event: Event) => { if ((event as CustomEvent<string>).detail === id) setTab(shots.length + 1); };
+    window.addEventListener('portfolio:demo', open);
+    return () => window.removeEventListener('portfolio:demo', open);
+  }, [id, shots.length]);
+
   const turn = (by: number) => select((tab + by + shots.length) % shots.length);
 
   return <div className="preview">
@@ -47,7 +62,7 @@ export function ProjectPreview({ id, name, shots, steps }: Pick<Project, 'id' | 
           </button>
           <figcaption>{shot.caption}</figcaption>
         </figure>
-        : <div className="walkthrough">
+        : tab > shots.length ? <Demo /> : <div className="walkthrough">
           <ol>{steps.map((item, index) => <li key={item.title}>
             <button type="button" aria-pressed={step === index} onClick={() => setStep(index)} onPointerEnter={() => setStep(index)}><span>{index + 1}</span>{item.title}</button>
             <p data-open={step === index}>{item.detail}</p>

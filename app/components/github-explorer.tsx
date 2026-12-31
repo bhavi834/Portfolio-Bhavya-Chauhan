@@ -9,9 +9,9 @@ const month = new Intl.DateTimeFormat('en-GB', { month: 'short', year: 'numeric'
 const describe = (day: ContributionDay) => `${day.count} ${day.count === 1 ? 'contribution' : 'contributions'} on ${format.format(new Date(day.date))}`;
 const ranges = [{ days: 0, label: 'Past year', words: 'in the past year' }, { days: 182, label: '6 months', words: 'in six months' }, { days: 91, label: '3 months', words: 'in three months' }];
 
-type Props = { start: string; counts: number[]; levels: string; repos: Repository[] };
+type Props = { start: string; counts: number[]; levels: string; repos: Repository[]; mix: { name: string; count: number }[] };
 
-export function GithubExplorer({ start, counts, levels, repos }: Props) {
+export function GithubExplorer({ start, counts, levels, repos, mix }: Props) {
   const days = useMemo(() => counts.map((count, index) => ({ date: new Date(Date.parse(start) + index * 86_400_000).toISOString().slice(0, 10), level: Number(levels[index]), count })), [start, counts, levels]);
   const [range, setRange] = useState(ranges[0]);
   const [language, setLanguage] = useState('All');
@@ -27,6 +27,10 @@ export function GithubExplorer({ start, counts, levels, repos }: Props) {
   // A year is 365 squares. Writing them as markup means React has one node to hydrate, not hundreds.
   const cells = useMemo(() => ({ __html: '<span></span>'.repeat(offset) + shown.map((day, index) => `<span data-level="${day.level}" data-index="${index}"></span>`).join('') }), [shown, offset]);
   const streak = shown.reduce((run, day) => { const now = day.count > 0 ? run.now + 1 : 0; return { now, best: Math.max(run.best, now) }; }, { now: 0, best: 0 }).best;
+
+  const months = [...shown.reduce((map, day) => map.set(day.date.slice(0, 7), (map.get(day.date.slice(0, 7)) ?? 0) + day.count), new Map<string, number>())];
+  const peak = Math.max(1, ...months.map(([, sum]) => sum));
+  const mixed = mix.reduce((sum, item) => sum + item.count, 0);
 
   useEffect(() => {
     if (!tip) return;
@@ -69,7 +73,18 @@ export function GithubExplorer({ start, counts, levels, repos }: Props) {
         {tip && shown[tip.index] && <p className="calendar-tip" style={{ left: tip.x, top: tip.y }} aria-hidden="true">{describe(shown[tip.index])}</p>}
         <p className="calendar-readout" role="status">{tip && shown[tip.index] ? describe(shown[tip.index]) : 'Hover, tap or use the arrow keys to read a day.'}</p>
       </div>
+      <h4 className="github-sub">By month</h4>
+      <ol className="month-bars">{months.map(([key, sum]) => {
+        const name = month.format(new Date(`${key}-01`));
+        return <li key={key} title={`${sum} contributions in ${name}`}><span style={{ height: `${Math.max(sum / peak * 100, sum ? 4 : 0)}%` }} /><small aria-hidden="true">{name.slice(0, 1)}</small><em className="sr-only">{name}: {sum}</em></li>;
+      })}</ol>
     </> : <p className="github-empty">The activity calendar is unavailable right now. You can see it on the GitHub profile.</p>}
+
+    {mixed > 0 && <>
+      <h4 className="github-sub">Main language of {mixed} public repositories, forks left out</h4>
+      <div className="language-bar" aria-hidden="true">{mix.map((item, index) => <span key={item.name} data-rank={Math.min(index, 4)} style={{ flexGrow: item.count }} />)}</div>
+      <ul className="language-key">{mix.map((item, index) => <li key={item.name}><span data-rank={Math.min(index, 4)} />{item.name} <b>{item.count}</b></li>)}</ul>
+    </>}
 
     {repos.length > 0 && <>
       {languages.length > 2 && <div className="filters small" role="group" aria-label="Filter repositories by language">{languages.map(item => <button key={item} type="button" aria-pressed={language === item} onClick={() => setLanguage(item)}>{item}</button>)}</div>}

@@ -25,9 +25,23 @@ export async function contributions(): Promise<ContributionDay[]> {
   }
 }
 
+type ApiRepository = { name: string; html_url: string; language: string | null; pushed_at: string; fork: boolean };
+const listing = async (): Promise<ApiRepository[]> => (await load(`https://api.github.com/users/${USER}/repos?per_page=100`)).json();
+
+/** How many public repositories, forks left out, have each language as their main one. */
+export async function languages(): Promise<{ name: string; count: number }[]> {
+  try {
+    const counts = new Map<string, number>();
+    for (const repo of await listing()) if (!repo.fork && repo.language) counts.set(repo.language, (counts.get(repo.language) ?? 0) + 1);
+    return [...counts].map(([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count);
+  } catch {
+    return [];
+  }
+}
+
 export async function repositories(): Promise<Repository[]> {
   try {
-    const list: { name: string; html_url: string; language: string | null; pushed_at: string }[] = await (await load(`https://api.github.com/users/${USER}/repos?per_page=100`)).json();
+    const list = await listing();
     return FEATURED.flatMap(name => list.filter(repo => repo.name === name).map(repo => ({ name: repo.name, url: repo.html_url, language: repo.language, updated: repo.pushed_at })));
   } catch {
     return [];

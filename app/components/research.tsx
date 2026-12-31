@@ -25,6 +25,13 @@ export function Research() {
           <summary>Abstract, as published <ChevronDown size={15} aria-hidden="true" /></summary>
           <p>{item.abstract}</p>
         </details>
+        <details className="disclosure">
+          <summary>Citation formats <ChevronDown size={15} aria-hidden="true" /></summary>
+          <div className="citations">
+            <p>{item.citation.text}</p>
+            <pre tabIndex={0} aria-label={`BibTeX for ${item.short}`}>{item.citation.bibtex}</pre>
+          </div>
+        </details>
         <div className="research-actions">
           {item.links.map((link, index) => <a key={link.href} className={`button small ${index === 0 ? 'primary' : 'secondary'}`} href={link.href} aria-label={`${link.label}: ${item.title}`} target="_blank" rel="noopener noreferrer">
             {link.label} {link.href.endsWith('.pdf') ? <FileText size={14} aria-hidden="true" /> : <ArrowUpRight size={14} aria-hidden="true" />}

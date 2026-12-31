@@ -1,11 +1,11 @@
 import type { Metadata } from 'next';
-import { DM_Sans, Kanit } from 'next/font/google';
+import { DM_Sans, Fraunces } from 'next/font/google';
 import { doi, research, socials } from './data';
 import { siteOrigin } from './lib/site';
 import './globals.css';
 
 const body = DM_Sans({ subsets: ['latin'], variable: '--font-body' });
-const heading = Kanit({ subsets: ['latin'], weight: ['600', '800'], variable: '--font-heading' });
+const heading = Fraunces({ subsets: ['latin'], weight: '600', style: ['normal', 'italic'], variable: '--font-heading' });
 const title = 'Bhavya Chauhan | Software Developer & AI/ML Engineer';
 const description = 'Bhavya Chauhan, Software Developer and AI/ML Engineer. Projects, a published patent application, an IEEE conference paper and internships at Grid Apps LLC and ONGC.';
 

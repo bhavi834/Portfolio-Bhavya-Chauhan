@@ -1,7 +1,7 @@
 'use client';
 import { Search } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { navLinks, projects, research, socials } from '../data';
+import { navLinks, projects, research, skillGroups, socials } from '../data';
 import { toggleTheme } from './theme';
 
 type Command = { group: string; label: string; keywords?: string; keys?: string; run: () => void };
@@ -25,7 +25,9 @@ const open = (href: string) => window.open(href, '_blank', 'noopener,noreferrer'
 const commands: Command[] = [
   ...navLinks.map(link => ({ group: 'Go to', label: link.label, keys: jumpKey(link.id) && `g ${jumpKey(link.id)}`, run: () => goTo(link.id) })),
   ...projects.map(project => ({ group: 'Projects', label: project.name, keywords: `${project.kind} ${project.stack.map(skill => skill.name).join(' ')}`, run: () => goTo(`project-${project.id}`) })),
+  ...projects.map(project => ({ group: 'Demos', label: `Try the ${project.name} demo`, keywords: 'interactive sample', run: () => { goTo(`project-${project.id}`); window.dispatchEvent(new CustomEvent('portfolio:demo', { detail: project.id })); } })),
   ...research.map(item => ({ group: 'Research', label: item.short, keywords: item.title, run: () => goTo(item.id) })),
+  ...skillGroups.flatMap(group => group.skills).map(skill => ({ group: 'Skills', label: skill.name, run: () => { goTo('stack'); window.dispatchEvent(new CustomEvent('portfolio:skill', { detail: skill.name })); } })),
   { group: 'Actions', label: 'Preview resume', keywords: 'cv', run: () => window.dispatchEvent(new Event('portfolio:resume')) },
   { group: 'Actions', label: 'Download resume', keywords: 'cv pdf', run: () => { const link = document.createElement('a'); link.href = '/Bhavya-Chauhan-Resume.pdf'; link.download = ''; link.click(); } },
   { group: 'Actions', label: 'Switch theme', keywords: 'dark light', keys: 't', run: toggleTheme },
@@ -42,7 +44,10 @@ export function CommandPalette() {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   const [single, setSingle] = useState(true);
   const all: Command[] = [...commands, { group: 'Actions', label: `Turn single-key shortcuts ${single ? 'off' : 'on'}`, keywords: 'keyboard help', run: flipShortcuts }];
-  const found = all.filter(command => words.every(word => `${command.group} ${command.label} ${command.keywords ?? ''}`.toLowerCase().includes(word)));
+  // Skills are long, so they are listed only once something is typed.
+  const found = all.filter(command => (words.length > 0 || command.group !== 'Skills') && words.every(word => `${command.group} ${command.label} ${command.keywords ?? ''}`.toLowerCase().includes(word)));
+  // A name typed in full beats a project or section that only mentions it.
+  found.sort((a, b) => Number(b.label.toLowerCase() === words.join(' ')) - Number(a.label.toLowerCase() === words.join(' ')));
   const active = Math.min(index, found.length - 1);
 
   function show() {
