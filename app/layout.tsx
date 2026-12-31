@@ -1,13 +1,13 @@
 import type { Metadata } from 'next';
-import { DM_Sans, Fraunces } from 'next/font/google';
+import { Instrument_Sans, Instrument_Serif } from 'next/font/google';
 import { doi, research, socials } from './data';
 import { siteOrigin } from './lib/site';
 import './globals.css';
 
-const body = DM_Sans({ subsets: ['latin'], variable: '--font-body' });
-const heading = Fraunces({ subsets: ['latin'], weight: '600', style: ['normal', 'italic'], variable: '--font-heading' });
-const title = 'Bhavya Chauhan | Software Developer & AI/ML Engineer';
-const description = 'Bhavya Chauhan, Software Developer and AI/ML Engineer. Projects, a published patent application, an IEEE conference paper and internships at Grid Apps LLC and ONGC.';
+const body = Instrument_Sans({ subsets: ['latin'], variable: '--font-body' });
+const heading = Instrument_Serif({ subsets: ['latin'], weight: '400', style: ['normal', 'italic'], variable: '--font-heading' });
+const title = 'Bhavya Chauhan | Software Engineer, AI/ML Engineer and Researcher';
+const description = 'Bhavya Chauhan, software engineer, AI/ML engineer and researcher. Projects, a published patent application, an IEEE conference paper and internships at Grids Apps LLC and ONGC.';
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteOrigin),
@@ -25,7 +25,8 @@ const person = {
   '@type': 'Person',
   name: 'Bhavya Chauhan',
   url: siteOrigin,
-  jobTitle: 'Software Developer and AI/ML Engineer',
+  jobTitle: ['Software Engineer', 'AI/ML Engineer', 'Researcher'],
+  image: new URL('/portrait/bhavya-chauhan.jpg', siteOrigin).href,
   email: `mailto:${socials.email}`,
   alumniOf: { '@type': 'CollegeOrUniversity', name: 'Manipal University Jaipur' },
   sameAs: [socials.github, socials.linkedin],
@@ -54,8 +55,8 @@ const works = {
   ],
 };
 
-// Runs before first paint so a saved light theme does not flash dark.
-const themeScript = "try{if(localStorage.getItem('theme')==='light')document.documentElement.dataset.theme='light'}catch(e){}";
+// Runs before first paint: the saved theme, or else the system one, with no flash.
+const themeScript = "try{var t=null;try{t=localStorage.getItem('theme')}catch(e){}document.documentElement.dataset.theme=t==='light'||t==='dark'?t:matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}catch(e){}";
 // Off-screen sections skip layout during the first load only. The first interaction lays out the whole
 // page before any jump is calculated, so navigation links land exactly.
 const layoutScript = "(function(){var d=document.documentElement,e=['pointerdown','keydown','wheel','touchstart'],f=function(){d.dataset.full='';e.forEach(function(n){removeEventListener(n,f,true)})};if(location.hash)f();else e.forEach(function(n){addEventListener(n,f,{capture:true,passive:true})})})()";

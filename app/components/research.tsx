@@ -21,6 +21,12 @@ export function Research() {
           <dt>{fact.label}</dt>
           <dd>{fact.value}{fact.copy && <CopyButton value={fact.value} label={`Copy ${fact.label}`} />}</dd>
         </div>)}</dl>
+        <ul className="tags" aria-label="Topics">{item.tags.map(tag => <li key={tag}>{tag}</li>)}</ul>
+        <ol className="research-timeline" aria-label="Timeline">{item.timeline.map(step => <li key={step.what}><strong>{step.when}</strong>{step.what}</li>)}</ol>
+        <details className="disclosure">
+          <summary>Method in four steps <ChevronDown size={15} aria-hidden="true" /></summary>
+          <ol className="method">{item.method.map(step => <li key={step.title}><strong>{step.title}</strong><p>{step.detail}</p></li>)}</ol>
+        </details>
         <details className="disclosure">
           <summary>Abstract, as published <ChevronDown size={15} aria-hidden="true" /></summary>
           <p>{item.abstract}</p>
@@ -36,8 +42,9 @@ export function Research() {
           {item.links.map((link, index) => <a key={link.href} className={`button small ${index === 0 ? 'primary' : 'secondary'}`} href={link.href} aria-label={`${link.label}: ${item.title}`} target="_blank" rel="noopener noreferrer">
             {link.label} {link.href.endsWith('.pdf') ? <FileText size={14} aria-hidden="true" /> : <ArrowUpRight size={14} aria-hidden="true" />}
           </a>)}
-          <CopyButton value={item.citation.text} label={`Copy citation: ${item.short}`} text="Cite" />
-          <CopyButton value={item.citation.bibtex} label={`Copy BibTeX: ${item.short}`} text="BibTeX" />
+          <CopyButton value={item.citation.text} label={`Cite: copy citation, ${item.short}`} text="Cite" />
+          <CopyButton value={item.citation.bibtex} label={`BibTeX: copy entry, ${item.short}`} text="BibTeX" />
+          <CopyButton value={`/#${item.id}`} label={`Share: copy link to ${item.short}`} text="Share" />
         </div>
       </div>
     </article>)}</div>

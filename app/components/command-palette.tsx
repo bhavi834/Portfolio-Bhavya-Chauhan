@@ -1,8 +1,9 @@
 'use client';
 import { Search } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { navLinks, projects, research, skillGroups, socials } from '../data';
-import { toggleTheme } from './theme';
+import { experience, moreLinks, navLinks, projects, research, skillGroups, socials } from '../data';
+import { request } from './requests';
+import { setTheme, toggleTheme } from './theme';
 
 type Command = { group: string; label: string; keywords?: string; keys?: string; run: () => void };
 
@@ -14,6 +15,8 @@ const shortcutsOn = () => { try { return localStorage.getItem('shortcuts') !== '
 const flipShortcuts = () => { try { localStorage.setItem('shortcuts', shortcutsOn() ? 'off' : 'on'); } catch { /* Storage can be blocked. */ } };
 
 function goTo(id: string) {
+  // Sections live on the front page. From any other page, go there first.
+  if (!document.getElementById(id)) { window.location.assign(`/#${id}`); return; }
   window.dispatchEvent(new Event('portfolio:show-all'));
   document.documentElement.dataset.full = '';
   window.history.pushState(null, '', `#${id}`);
@@ -23,14 +26,18 @@ function goTo(id: string) {
 const open = (href: string) => window.open(href, '_blank', 'noopener,noreferrer');
 
 const commands: Command[] = [
-  ...navLinks.map(link => ({ group: 'Go to', label: link.label, keys: jumpKey(link.id) && `g ${jumpKey(link.id)}`, run: () => goTo(link.id) })),
+  ...[...navLinks, ...moreLinks].map(link => ({ group: 'Go to', label: link.label, keys: jumpKey(link.id) && `g ${jumpKey(link.id)}`, run: () => goTo(link.id) })),
   ...projects.map(project => ({ group: 'Projects', label: project.name, keywords: `${project.kind} ${project.stack.map(skill => skill.name).join(' ')}`, run: () => goTo(`project-${project.id}`) })),
-  ...projects.map(project => ({ group: 'Demos', label: `Try the ${project.name} demo`, keywords: 'interactive sample', run: () => { goTo(`project-${project.id}`); window.dispatchEvent(new CustomEvent('portfolio:demo', { detail: project.id })); } })),
+  ...projects.map(project => ({ group: 'Demos', label: `Try the ${project.name} demo`, keywords: 'interactive sample', run: () => { goTo('lab'); request('demo', project.id); } })),
+  ...projects.map(project => ({ group: 'Case studies', label: `${project.name} case study`, keywords: project.kind, run: () => window.location.assign(`/projects/${project.id}`) })),
+  ...experience.map(job => ({ group: 'Experience', label: `${job.company}, ${job.role}`, keywords: `internship ${job.tech.join(' ')}`, run: () => goTo('experience') })),
   ...research.map(item => ({ group: 'Research', label: item.short, keywords: item.title, run: () => goTo(item.id) })),
-  ...skillGroups.flatMap(group => group.skills).map(skill => ({ group: 'Skills', label: skill.name, run: () => { goTo('stack'); window.dispatchEvent(new CustomEvent('portfolio:skill', { detail: skill.name })); } })),
-  { group: 'Actions', label: 'Preview resume', keywords: 'cv', run: () => window.dispatchEvent(new Event('portfolio:resume')) },
+  ...skillGroups.flatMap(group => group.skills).map(skill => ({ group: 'Skills', label: skill.name, run: () => { goTo('stack'); request('skill', skill.name); } })),
+  { group: 'Actions', label: 'Quick profile', keywords: 'recruiter summary hire', run: () => window.dispatchEvent(new Event('portfolio:quick')) },
+  { group: 'Actions', label: 'Preview resume', keywords: 'cv', run: () => { if (document.getElementById('home')) window.dispatchEvent(new Event('portfolio:resume')); else window.open('/Bhavya-Chauhan-Resume.pdf', '_blank'); } },
   { group: 'Actions', label: 'Download resume', keywords: 'cv pdf', run: () => { const link = document.createElement('a'); link.href = '/Bhavya-Chauhan-Resume.pdf'; link.download = ''; link.click(); } },
   { group: 'Actions', label: 'Switch theme', keywords: 'dark light', keys: 't', run: toggleTheme },
+  { group: 'Actions', label: 'Use system theme', keywords: 'dark light auto', run: () => setTheme('system') },
   { group: 'Actions', label: 'Copy email address', keywords: 'contact mail', run: () => { navigator.clipboard.writeText(socials.email).catch(() => goTo('contact')); } },
   { group: 'Actions', label: 'Open GitHub', run: () => open(socials.github) },
   { group: 'Actions', label: 'Open LinkedIn', run: () => open(socials.linkedin) },

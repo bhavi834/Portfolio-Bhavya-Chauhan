@@ -5,7 +5,7 @@ const FEATURED = ['Lostory--A-Smart-Community-Powered-Lost-Found-Platform', 'Sto
 const DAY = 86_400;
 
 export type ContributionDay = { date: string; level: number; count: number };
-export type Repository = { name: string; url: string; language: string | null; updated: string };
+export type Repository = { name: string; url: string; language: string | null; updated: string; stars: number };
 
 async function load(url: string) {
   const response = await fetch(url, { next: { revalidate: DAY }, signal: AbortSignal.timeout(8000), headers: { 'User-Agent': 'portfolio-site' } });
@@ -25,7 +25,7 @@ export async function contributions(): Promise<ContributionDay[]> {
   }
 }
 
-type ApiRepository = { name: string; html_url: string; language: string | null; pushed_at: string; fork: boolean };
+type ApiRepository = { name: string; html_url: string; language: string | null; pushed_at: string; fork: boolean; stargazers_count: number };
 const listing = async (): Promise<ApiRepository[]> => (await load(`https://api.github.com/users/${USER}/repos?per_page=100`)).json();
 
 /** How many public repositories, forks left out, have each language as their main one. */
@@ -42,7 +42,7 @@ export async function languages(): Promise<{ name: string; count: number }[]> {
 export async function repositories(): Promise<Repository[]> {
   try {
     const list = await listing();
-    return FEATURED.flatMap(name => list.filter(repo => repo.name === name).map(repo => ({ name: repo.name, url: repo.html_url, language: repo.language, updated: repo.pushed_at })));
+    return FEATURED.flatMap(name => list.filter(repo => repo.name === name).map(repo => ({ name: repo.name, url: repo.html_url, language: repo.language, updated: repo.pushed_at, stars: repo.stargazers_count })));
   } catch {
     return [];
   }

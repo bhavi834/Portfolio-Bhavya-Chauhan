@@ -45,6 +45,7 @@ const stages = ['Raw alerts', 'Remove repeats', 'Group related'];
 export default function AlertLensDemo() {
   const [stage, setStage] = useState(0);
   const [window, setWindow] = useState(10);
+  const [open, setOpen] = useState<Alert | null>(null);
   const unique = dedupe(alerts);
   const groups: Alert[][] = stage === 0 ? alerts.map(alert => [alert]) : stage === 1 ? unique.map(alert => [alert]) : group(unique, window);
   const unit = stage === 0 ? 'alerts' : stage === 1 ? 'distinct signals' : 'incidents';
@@ -57,7 +58,8 @@ export default function AlertLensDemo() {
     </label>}
     <p className="demo-result" role="status"><strong>{groups.length}</strong> {unit} from {alerts.length} sample alerts</p>
     <ul className="demo-list">{groups.map((items, index) => <li key={`${stage}-${index}`}>
-      {items.map(item => <p key={`${item.at}-${item.service}`}><span>{item.at}m</span>{item.text}{item.repeats && item.repeats > 1 ? <b>×{item.repeats}</b> : null}</p>)}
+      {items.map(item => <button key={`${item.at}-${item.service}`} type="button" aria-pressed={open?.at === item.at} onClick={() => setOpen(open?.at === item.at ? null : item)}><span>{item.at}m</span>{item.text}{item.repeats && item.repeats > 1 ? <b>×{item.repeats}</b> : null}</button>)}
     </li>)}</ul>
+    <p className="demo-inspect" role="status">{open ? <>Sample alert: service <b>{open.service}</b>, check <b>{open.check}</b>, {open.at} minutes after the first{open.repeats && open.repeats > 1 ? `, fired ${open.repeats} times` : ''}.</> : 'Choose an alert to inspect its fields.'}</p>
   </div>;
 }

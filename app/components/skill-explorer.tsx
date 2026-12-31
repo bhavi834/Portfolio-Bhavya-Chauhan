@@ -3,6 +3,7 @@ import { Search, X } from 'lucide-react';
 import Image from 'next/image';
 import { useEffect, useState } from 'react';
 import type { Skill } from '../data';
+import { onRequest } from './requests';
 
 export type SkillUse = { label: string; href: string };
 type Props = { groups: { title: string; skills: Skill[] }[]; uses: Record<string, SkillUse[]> };
@@ -18,11 +19,7 @@ export function SkillExplorer({ groups, uses }: Props) {
   const count = shown.reduce((sum, group) => sum + group.skills.length, 0);
   const where = picked ? uses[picked] ?? [] : [];
 
-  useEffect(() => {
-    const select = (event: Event) => { setQuery(''); setPicked((event as CustomEvent<string>).detail); };
-    window.addEventListener('portfolio:skill', select);
-    return () => window.removeEventListener('portfolio:skill', select);
-  }, []);
+  useEffect(() => onRequest('skill', name => { setQuery(''); setPicked(name); }), []);
 
   return <div className="skills">
     <label className="skill-search"><Search size={17} aria-hidden="true" />

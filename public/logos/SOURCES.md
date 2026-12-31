@@ -25,3 +25,7 @@ Built by scripts/create-research-files.py. The patent PDF is the Patent Office J
 - `alertlens-mark.svg`: from the AlertLens team repository (`docs/assets`).
 - `alertlens-*.webp`: screenshots of the public AlertLens demo with its Loghub BGL dataset loaded.
 - `safevision-mark.png`, `safevision.webp` and `safevision-reports.webp`: the SafeVision repository's own logo and README screenshots. The photo is by David Falconer, 1973, U.S. National Archives (NARA 548120), public domain.
+
+## Portrait (public/portrait)
+
+`bhavya-chauhan.jpg` is the passport photo supplied by Bhavya Chauhan, saved without metadata and otherwise unedited.

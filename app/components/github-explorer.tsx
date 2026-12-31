@@ -91,7 +91,7 @@ export function GithubExplorer({ start, counts, levels, repos, mix }: Props) {
       <ul className="repo-list" aria-label="Selected public repositories">{listed.map(repo => <li key={repo.name}>
         <a href={repo.url} target="_blank" rel="noopener noreferrer">
           <strong>{repo.name.split('--')[0].replace(/-+$/, '').replace(/-/g, ' ')}</strong>
-          <span>{repo.language ? `${repo.language}, ` : ''}updated {month.format(new Date(repo.updated))}</span>
+          <span>{repo.language ? `${repo.language}, ` : ''}updated {month.format(new Date(repo.updated))}{repo.stars > 0 ? `, ${repo.stars} ${repo.stars === 1 ? 'star' : 'stars'}` : ''}</span>
         </a>
       </li>)}</ul>
     </>}

@@ -5,14 +5,21 @@ export const socials = {
 };
 
 export const navLinks = [
-  { label: 'Projects', id: 'projects' },
+  { label: 'About', id: 'about' },
+  { label: 'Work', id: 'projects' },
+  { label: 'Lab', id: 'lab' },
   { label: 'Research', id: 'research' },
   { label: 'Experience', id: 'experience' },
-  { label: 'Stack', id: 'stack' },
-  { label: 'Achievements', id: 'achievements' },
   { label: 'Leadership', id: 'leadership' },
-  { label: 'Education', id: 'education' },
+  { label: 'Awards', id: 'achievements' },
   { label: 'Contact', id: 'contact' },
+];
+
+/** Sections without a place in the header. The command palette and footer still reach them. */
+export const moreLinks = [
+  { label: 'Education', id: 'education' },
+  { label: 'Toolkit', id: 'stack' },
+  { label: 'GitHub activity', id: 'activity' },
 ];
 
 export type Skill = { name: string; icon?: string };
@@ -52,19 +59,35 @@ export const marqueeRows: Skill[][] = [
   [tech.pytorch, tech.opencv, tech.sklearn, tech.numpy, tech.fastapi, tech.flask, tech.mongodb, tech.mysql, tech.git, tech.postman, tech.vercel],
 ];
 
-export const stats = [
-  { value: '2', label: 'Internships', detail: 'Grid Apps LLC and ONGC' },
-  { value: '₹45K', label: 'Hackathon prizes', detail: 'One 1st place, one 2nd place' },
-  { value: '3×', label: 'Student Excellence Award', detail: '2024, 2025 and 2026' },
-  { value: '40+', label: 'Recruitment drives', detail: 'Supported as Placement Coordinator' },
-  { value: '7.95', label: 'CGPA out of 10', detail: 'Manipal University Jaipur' },
+/** Every figure comes from the resume or a published record. Each links to the detail. */
+export const highlights = [
+  { id: 'achievements', value: '₹45K', label: 'in hackathon prizes', detail: 'One 1st place, one 2nd place' },
+  { id: 'research', value: '2', label: 'research records', detail: 'Patent application and IEEE paper' },
+  { id: 'experience', value: '2', label: 'internships', detail: 'Grids Apps LLC and ONGC' },
+  { id: 'achievements', value: '3×', label: 'Student Excellence Award', detail: '2024, 2025 and 2026' },
+  { id: 'leadership', value: '40+', label: 'recruitment drives', detail: 'Supported as Placement Coordinator' },
 ];
+
+export const about = {
+  lead: 'I am a Computer and Communication Engineering student at Manipal University Jaipur, from New Delhi. I build web applications and AI systems, and I research the ideas behind some of them.',
+  chapters: [
+    { when: '2023', title: 'Manipal University Jaipur', text: 'Began a Bachelor’s in Computer and Communication Engineering.' },
+    { when: '2025', title: 'Enterprise software at ONGC', text: 'Built an Earnest Money Deposit management system in SAP ABAP as a summer intern in New Delhi.' },
+    { when: '2026', title: 'Research on the record', text: 'A patent application on stock trend prediction was published, and a paper on federated learning for autonomous vehicles appears at IEEE GCON 2026.' },
+    { when: '2026', title: 'Hackathons', text: 'First place at Indo-Swiss Research Commit for Good, and second place at HPE Synergy with Team SpaceX.' },
+    { when: '2026', title: 'Full-stack work at Grids Apps', text: 'Built Next.js and React modules for a multi-tenant content management system as a software development intern.' },
+  ],
+  alongside: 'Alongside the engineering I serve as Vice President of the Student Research Forum, manage business development and internal relations for IAESTE India LC MUJ, and coordinate student placements.',
+};
 
 export type Project = {
   id: 'alertlens' | 'safevision' | 'restovyn';
   name: string;
   kind: string;
   role: string;
+  summary: string;
+  solution: string;
+  contributions: string[];
   logo?: string;
   shots: { label: string; src: string; width: number; height: number; alt: string; caption: string }[];
   figures: { value: string; label: string }[];
@@ -86,14 +109,6 @@ export const projectFilters: { id: ProjectTag | 'all'; label: string }[] = [
   { id: 'vision', label: 'Computer vision' },
 ];
 
-/** The index beside the name: real results and records, each linking to its evidence. */
-export const highlights = [
-  { id: 'project-alertlens', name: 'AlertLens', value: '91.7%', text: 'incident detection accuracy' },
-  { id: 'project-safevision', name: 'SafeVision', value: '83.8%', text: 'of hard hats marked Compliant on a held-out test' },
-  { id: 'patent', name: 'Patent application', value: '2026', text: 'published on 22 May' },
-  { id: 'ieee-paper', name: 'IEEE GCON 2026', value: 'DOI', text: 'federated learning with fluid antennas' },
-];
-
 export const projects: Project[] = [
   {
     id: 'alertlens',
@@ -101,6 +116,9 @@ export const projects: Project[] = [
     kind: 'AI-powered alert correlation platform',
     role: 'Team project, Team SpaceX',
     logo: '/projects/alertlens-mark.svg',
+    summary: "Turns a flood of alerts into a short list of incidents, ordered by risk.",
+    solution: "A pipeline that removes repeated alerts, groups related ones with TF-IDF and time-aware DBSCAN, scores each incident and uses a language model to suggest root causes and fixes.",
+    contributions: ["Built the real-time deduplication and correlation engine with TF-IDF and time-windowed DBSCAN.", "Implemented risk scoring, historical incident matching and automated root cause analysis.", "Integrated service topology inference, AI-assisted remediation and a copilot with automatic failover."],
     shots: [
       { label: 'Overview', src: '/projects/alertlens-overview.webp', width: 1440, height: 900, alt: 'AlertLens overview showing raw alerts reduced to unique signals and incidents', caption: 'The live demo with its Loghub BGL log dataset loaded.' },
       { label: 'Deduplication', src: '/projects/alertlens-dedup.webp', width: 1440, height: 900, alt: 'AlertLens deduplication table listing repeated alerts collapsed by fingerprint', caption: 'Repeated alerts collapsed into one entry each.' },
@@ -153,6 +171,9 @@ export const projects: Project[] = [
     kind: 'AI-powered hard-hat detection',
     role: 'Personal project',
     logo: '/projects/safevision-mark.png',
+    summary: "Finds people and hard hats in images and video, then matches each hat to a head.",
+    solution: "Two YOLOv8 models, one for people and a custom one for hard hats, feed a matching step inside a Flask app with saved history and reports.",
+    contributions: ["Built the hard-hat detection pipeline with YOLOv8 and person-to-helmet matching.", "Built the web app for image, video and live-feed checks, with history and CSV or PDF reports.", "Kept a person in the loop: unmatched heads are marked Unknown, not as violations."],
     shots: [
       { label: 'Detection', src: '/projects/safevision.webp', width: 714, height: 515, alt: 'A photo of two seated construction workers, shown beside the processed copy with boxes around each person and hard hat', caption: 'Original and processed image. Photo: David Falconer, 1973, U.S. National Archives, public domain.' },
       { label: 'Reports', src: '/projects/safevision-reports.webp', width: 1189, height: 834, alt: 'SafeVision reports screen listing saved sessions with CSV and PDF export and a note on model limits', caption: 'Saved sessions with CSV and PDF export, from the project repository.' },
@@ -202,6 +223,9 @@ export const projects: Project[] = [
     name: 'RESTOVYN',
     kind: 'Multi-tenant restaurant management SaaS',
     role: 'Professional contribution',
+    summary: "One platform for billing, reservations, stock and orders, shared by many restaurants.",
+    solution: "A multi-tenant Laravel application covering point of sale, reservations, inventory and order management.",
+    contributions: ["Contributed to the platform as part of professional work. The code and internal details are not public.", "Areas covered by my resume: payment workflows, customer accounts, guest checkout and kitchen order flow."],
     shots: [],
     figures: [],
     problem: 'Restaurants juggle billing, table bookings, stock and orders. RESTOVYN brings them into one platform that many restaurants can share.',
@@ -255,6 +279,9 @@ export type ResearchItem = {
   title: string;
   facts: { label: string; value: string; copy?: boolean }[];
   abstract: string;
+  tags: string[];
+  method: { title: string; detail: string }[];
+  timeline: { when: string; what: string }[];
   citation: { text: string; bibtex: string };
   preview?: DocumentPages;
   links: { label: string; href: string }[];
@@ -276,6 +303,14 @@ export const research: ResearchItem[] = [
       { label: 'Applicant', value: 'Manipal University Jaipur' },
     ],
     abstract: 'The present invention relates to a system and a method for predicting stock market trends using a hybrid machine learning framework integrating data preprocessing, technical pattern analysis, and financial fundamentals. The method comprises acquiring raw stock price data and applying spike removal techniques to eliminate noise and anomalies, thereby improving data quality. Technical features are extracted through the identification of candlestick patterns to capture short-term market behavior. These features are combined with financial indicators including price-to-earnings ratio, earnings per share, revenue growth, and market sentiment, to construct comprehensive input profiles. A hybrid predictive model is implemented, comprising a Long Short-Term Memory (LSTM) neural network for temporal sequence learning and a Random Forest regressor for modeling non-linear relationships. The outputs of the models are integrated to enhance prediction accuracy and reduce forecasting error. The system provides stable and reliable trend predictions, enabling informed investment decision-making across diverse investor profiles.',
+    tags: ['Stock trend prediction', 'LSTM', 'Random Forest', 'Candlestick patterns', 'Financial fundamentals'],
+    method: [
+      { title: 'Clean the signal', detail: 'Spike removal takes noise and anomalies out of raw price data.' },
+      { title: 'Read the pattern', detail: 'Candlestick patterns describe short-term market behaviour.' },
+      { title: 'Add fundamentals', detail: 'Price-to-earnings, earnings per share, revenue growth and sentiment complete each profile.' },
+      { title: 'Combine models', detail: 'An LSTM learns the sequence, a Random Forest the non-linear relationships, and their outputs are integrated.' },
+    ],
+    timeline: [{ when: '11 April 2026', what: 'Application filed' }, { when: '22 May 2026', what: 'Published in the Patent Office Journal' }],
     citation: {
       text: 'B. Chauhan and Vaishali, "Trend Prediction in Stock Market Using Spike Removal, Candlestick Patterns, and Financial Fundamentals for Investor Profiling," Indian Patent Application 202611046513 A, published 22 May 2026.',
       bibtex: '@misc{chauhan2026trend,\n  author = {Chauhan, Bhavya and Vaishali},\n  title = {Trend Prediction in Stock Market Using Spike Removal, Candlestick Patterns, and Financial Fundamentals for Investor Profiling},\n  howpublished = {Indian Patent Application 202611046513 A},\n  year = {2026},\n  note = {Published 22 May 2026}\n}',
@@ -294,6 +329,14 @@ export const research: ResearchItem[] = [
       { label: 'DOI', value: doi, copy: true },
     ],
     abstract: 'In the current paper, one of the solutions to the problem is suggested: the combination of federated learning (FL) and dynamic fluid antenna (FA) to provide reliable, low-latency, and privacy-preserving edge intelligence in autonomous vehicle (AV) networks. The main aim is to improve FL convergence and communication efficiency in highly dynamic wireless vehicular conditions. To guarantee this, every vehicle will have a reconfigurable fluid antenna that will change its geometry to achieve maximum uplink signal-to-noise ratio (SNR) when transmitting the model. The given framework is deployed with the help of SUMO, NS-3, and TensorFlow and hardware tested with the help of a Raspberry Pi-based microfluidic antenna prototype. The experimental findings indicate that it is 4.5% more accurate on the global model, 18% lesser in communication latency and 14% more energy-efficient than the static antenna baselines. Moreover, the addition of the concept of differential privacy (ε = 0.8) and the concept of spatial diversity created by the antenna does not decrease the accuracy of the membership inference attack by 64.2% to 57.4%. The new direction of adaptive federated learning of intelligent transportation systems through wireless awareness is proposed in the system.',
+    tags: ['Federated learning', 'Fluid antennas', 'Edge AI', 'Autonomous vehicles', 'Differential privacy'],
+    method: [
+      { title: 'Learn on the vehicle', detail: 'Federated learning trains a shared model without collecting raw data from vehicles.' },
+      { title: 'Reshape the antenna', detail: 'A fluid antenna changes geometry to raise the uplink signal-to-noise ratio while the model is sent.' },
+      { title: 'Simulate and prototype', detail: 'Built with SUMO, NS-3 and TensorFlow, and tested with a Raspberry Pi-based antenna prototype.' },
+      { title: 'Compare', detail: 'The abstract reports 4.5% higher global model accuracy, 18% lower latency and 14% better energy efficiency than static antennas.' },
+    ],
+    timeline: [{ when: '2026', what: 'Published in the proceedings of IEEE GCON 2026' }],
     citation: {
       text: 'R. Agnihotri, B. Chauhan and A. Chaurasia, "Federated Learning with Dynamic Fluid Antennas for Real-Time Edge AI in Autonomous Vehicles," 2026 IEEE Guwahati Subsection Conference (GCON), 2026, doi: 10.1109/GCON69192.2026.11648915.',
       bibtex: '@inproceedings{agnihotri2026federated,\n  author = {Agnihotri, Rishit and Chauhan, Bhavya and Chaurasia, Amit},\n  title = {Federated Learning with Dynamic Fluid Antennas for Real-Time Edge AI in Autonomous Vehicles},\n  booktitle = {2026 IEEE Guwahati Subsection Conference (GCON)},\n  year = {2026},\n  doi = {10.1109/GCON69192.2026.11648915}\n}',
@@ -307,8 +350,9 @@ export const research: ResearchItem[] = [
 export const experience = [
   {
     organization: 'grid' as const,
-    company: 'Grid Apps LLC',
+    company: 'Grids Apps LLC',
     role: 'Software Development Intern',
+    tech: ['Next.js', 'React', 'Laravel', 'REST APIs', 'SQL'],
     dates: 'June 2026 to July 2026',
     location: 'Remote',
     points: [
@@ -322,6 +366,7 @@ export const experience = [
     organization: 'ongc' as const,
     company: 'ONGC Ltd',
     role: 'SAP ABAP Intern',
+    tech: ['SAP ABAP', 'Module Pool (Dynpro)', 'Open SQL', 'ALV reports', 'Adobe PDF forms'],
     dates: 'June 2025 to July 2025',
     location: 'New Delhi, on-site',
     points: [
@@ -334,38 +379,44 @@ export const experience = [
 ];
 
 export const skillGroups: { title: string; skills: Skill[] }[] = [
-  { title: 'Languages', skills: [tech.python, tech.java, tech.c, tech.cpp, { name: 'SQL' }, tech.php] },
-  { title: 'Full-stack', skills: [tech.react, tech.next, tech.node, tech.flask, tech.fastapi, tech.laravel, tech.tailwind, tech.javascript, tech.typescript, tech.html, tech.vite, { name: 'REST APIs' }] },
-  { title: 'AI & machine learning', skills: [{ name: 'YOLOv8' }, tech.opencv, tech.pytorch, tech.sklearn, tech.numpy, { name: 'NLP' }, { name: 'LLMs' }, { name: 'RAG' }, { name: 'Explainable AI' }] },
-  { title: 'Databases & tools', skills: [tech.mongodb, tech.mysql, tech.git, { name: 'GitHub' }, tech.postman, tech.vercel, { name: 'SAP ABAP' }] },
+  { title: 'Programming languages', skills: [tech.python, tech.typescript, tech.javascript, tech.java, tech.cpp, tech.c, tech.php, { name: 'SQL' }] },
+  { title: 'Frontend', skills: [tech.react, tech.next, tech.vue, tech.alpine, tech.tailwind, tech.html, tech.vite] },
+  { title: 'Backend', skills: [tech.node, tech.flask, tech.fastapi, tech.laravel, { name: 'REST APIs' }] },
+  { title: 'Artificial intelligence', skills: [{ name: 'YOLOv8' }, tech.opencv, { name: 'NLP' }, { name: 'LLMs' }, { name: 'RAG' }, { name: 'Explainable AI' }] },
+  { title: 'Machine learning', skills: [tech.pytorch, tech.sklearn, tech.numpy, { name: 'TF-IDF' }, { name: 'DBSCAN' }] },
+  { title: 'Databases', skills: [tech.mongodb, tech.mysql] },
+  { title: 'Enterprise', skills: [{ name: 'SAP ABAP' }] },
+  { title: 'Developer tools', skills: [tech.git, { name: 'GitHub' }, tech.postman] },
+  { title: 'Cloud and deployment', skills: [tech.vercel] },
   { title: 'Foundations', skills: [{ name: 'Data structures & algorithms' }, { name: 'OOP' }, { name: 'DBMS' }, { name: 'Operating systems' }, { name: 'Computer networks' }] },
 ];
 
-export const achievements = [
-  { key: '1st', title: 'Indo-Swiss Research Commit for Good 2026', detail: 'Hackathon win with a ₹15,000 prize.', href: 'https://lnkd.in/p/gHyjPyjd' },
+export const achievements: { key: string; title: string; detail: string; href: string; link?: string }[] = [
+  { key: '1st', title: 'Indo-Swiss Research Commit for Good 2026', detail: 'Hackathon win with a ₹15,000 prize.', href: 'https://lnkd.in/p/gHyjPyjd', link: 'LinkedIn post' },
   { key: '2nd', title: 'HPE Synergy 2026 Hackathon', detail: 'Placed second with Team SpaceX, winning a ₹30,000 cash prize.', href: 'https://drive.google.com/file/d/13pECgXVZq-zTrOqCvgGL-jzXDc5oCwFz/view?usp=sharing' },
   { key: '3×', title: 'Student Excellence Award', detail: 'Recognized in 2024, 2025 and 2026 for academics and contributions.', href: 'https://drive.google.com/file/d/1J6aZ5dNmpQXTzsaCyLzWvk7z33Y6Qhp-/view' },
   { key: 'Cisco', title: 'Cisco Networking Academy, 2026', detail: 'Course certifications.', href: 'https://drive.google.com/drive/folders/1WZOMS2wTKLY9vayt6_W95bUfm9iZeEh2' },
   { key: 'Courses', title: 'Professional courses', detail: 'Certifications across Coursera, IBM, Microsoft and other platforms.', href: 'https://drive.google.com/drive/folders/189JBIMmpF610cYbrOPdIbzodfQOVA86T?usp=sharing' },
 ];
 
-export const leadership: { organization: 'srf' | 'iaeste' | 'manipal'; role: string; place: string; detail?: string }[] = [
+export const leadership: { organization: 'srf' | 'iaeste' | 'manipal'; role: string; place: string; detail: string }[] = [
   {
     organization: 'srf',
     role: 'Vice President',
-    place: 'Student Research Forum (SRF), Directorate of Research, Manipal University Jaipur',
+    place: 'Student Research Forum, Directorate of Research, Manipal University Jaipur',
+    detail: 'Appointed Vice President of the university’s student forum for research, which sits under the Directorate of Research.',
   },
   {
     organization: 'iaeste',
     role: 'Business Development and Internal Relations Manager',
     place: 'IAESTE India LC MUJ',
-    detail: 'Led international exchange initiatives, established global and corporate partnerships, coordinated speaker collaborations, and strengthened cross-border relations and student opportunities.',
+    detail: 'Led international exchange initiatives, built global and corporate partnerships, coordinated speakers and strengthened cross-border student opportunities.',
   },
   {
     organization: 'manipal',
     role: 'Student Placement Coordinator',
     place: 'Manipal University Jaipur',
-    detail: 'Coordinate placement activities between students and recruiters, managing communication and interview processes. Supported 40+ recruitment drives to date.',
+    detail: 'Coordinate between students and recruiters, managing communication and interview processes. Supported 40+ recruitment drives to date.',
   },
 ];
 

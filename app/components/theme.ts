@@ -1,5 +1,24 @@
-export function toggleTheme() {
-  const theme = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
-  document.documentElement.dataset.theme = theme;
-  try { localStorage.setItem('theme', theme); } catch { /* Storage can be blocked; the toggle still works. */ }
+export type ThemeChoice = 'light' | 'dark' | 'system';
+
+const systemTheme = () => window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+
+export function setTheme(choice: ThemeChoice) {
+  document.documentElement.dataset.theme = choice === 'system' ? systemTheme() : choice;
+  try {
+    if (choice === 'system') localStorage.removeItem('theme'); else localStorage.setItem('theme', choice);
+  } catch { /* Storage can be blocked; the switch still works for this visit. */ }
+}
+
+export const toggleTheme = () => setTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light');
+
+/** While no choice is saved, the page follows the system setting as it changes. */
+export function followSystemTheme() {
+  const query = window.matchMedia('(prefers-color-scheme: light)');
+  const change = () => {
+    let saved = null;
+    try { saved = localStorage.getItem('theme'); } catch { /* Blocked storage means nothing was saved. */ }
+    if (!saved) document.documentElement.dataset.theme = systemTheme();
+  };
+  query.addEventListener('change', change);
+  return () => query.removeEventListener('change', change);
 }

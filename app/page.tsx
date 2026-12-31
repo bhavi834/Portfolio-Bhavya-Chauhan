@@ -1,18 +1,24 @@
-import { ArrowUpRight, ChevronDown, Download, Github, Linkedin } from 'lucide-react';
+import Image from 'next/image';
+import { Suspense } from 'react';
+import { ArrowDown, ArrowRight, ArrowUpRight, ChevronDown, Download, Github, Linkedin } from 'lucide-react';
 import { ContactForm } from './components/contact-form';
-import { TechMarquee } from './components/tech-marquee';
+import { CopyButton } from './components/copy-button';
+import { DocumentPreview } from './components/document-preview';
+import { Footer } from './components/footer';
+import { GithubActivity } from './components/github-activity';
+import { HeroGlow } from './components/hero-glow';
+import { Journey } from './components/journey';
+import { Lab } from './components/lab';
 import { Navigation } from './components/navigation';
 import { OrganizationMark } from './components/organization-mark';
-import { ProjectShowcase } from './components/project-showcase';
-import { CopyButton } from './components/copy-button';
-import { Research } from './components/research';
-import { GithubActivity } from './components/github-activity';
 import { PageControls } from './components/page-controls';
-import { DocumentPreview } from './components/document-preview';
 import { ProjectFilters } from './components/project-filters';
+import { Research } from './components/research';
 import { SkillExplorer, type SkillUse } from './components/skill-explorer';
-import { HeroGlow } from './components/hero-glow';
-import { achievements, education, experience, highlights, leadership, marqueeRows, projects, resume, skillGroups, socials, stats } from './data';
+import { TechMarquee } from './components/tech-marquee';
+import { Work } from './components/work';
+import { approvedPhotos } from './content/photos';
+import { about, achievements, education, experience, highlights, leadership, marqueeRows, projects, resume, skillGroups, socials } from './data';
 
 const external = { target: '_blank', rel: 'noopener noreferrer' };
 
@@ -21,7 +27,7 @@ const skillUses = Object.fromEntries(skillGroups.flatMap(group => group.skills).
   const named = new RegExp(`(?<![\\w+])${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\w+])`);
   const found: SkillUse[] = [
     ...projects.filter(project => project.stack.some(skill => skill.name === name || skill.name.split(' / ').includes(name))).map(project => ({ label: project.name, href: `#project-${project.id}` })),
-    ...experience.filter(job => job.points.some(point => named.test(point))).map(job => ({ label: `${job.company} internship`, href: '#experience' })),
+    ...experience.filter(job => job.tech.includes(name) || job.points.some(point => named.test(point))).map(job => ({ label: `${job.company} internship`, href: '#experience' })),
   ];
   return found.length ? [[name, found]] : [];
 }));
@@ -35,6 +41,9 @@ function SectionHeading({ label, title, intro }: { label: string; title: string;
 }
 
 export default function Home() {
+  // Suspense boundaries let React hydrate section by section and respond in between.
+  // The first two awards are the hackathon placings and the third the university award: shown large.
+  const [featured, credentials] = [achievements.slice(0, 3), achievements.slice(3)];
   return <>
     <a className="skip-link" href="#main">Skip to content</a>
     <Navigation />
@@ -44,65 +53,72 @@ export default function Home() {
         <HeroGlow />
         <div className="wrap hero-inner">
           <div className="hero-copy">
-            <p className="availability"><span /> Open to opportunities</p>
-            <h1>Bhavya <span>Chauhan</span></h1>
-            <p className="hero-role">Software Developer &amp; AI/ML Engineer</p>
-            <p className="hero-description">I build full-stack web applications and AI systems, from alert correlation to safety detection. Studying at Manipal University Jaipur, based in New Delhi.</p>
+            <p className="availability"><span aria-hidden="true" /> Open to opportunities</p>
+            <h1>Bhavya <em>Chauhan</em></h1>
+            <p className="hero-role">Software Engineer <i aria-hidden="true">/</i> AI/ML Engineer <i aria-hidden="true">/</i> Researcher</p>
+            <p className="hero-description">I build full-stack applications and AI systems, from alert correlation to hard-hat detection, and publish research on some of the ideas behind them.</p>
             <div className="hero-actions">
-              <a className="button primary" href="#projects">View projects <ArrowUpRight size={17} /></a>
-              <a className="button secondary" href="/Bhavya-Chauhan-Resume.pdf" download>Resume <Download size={16} /></a>
+              <a className="button primary" href="#projects">Explore projects <ArrowRight size={16} aria-hidden="true" /></a>
               <DocumentPreview title="Bhavya Chauhan" document={resume} variant="button" openOn="portfolio:resume" />
-              <a className="button secondary" href={socials.github} {...external}><Github size={17} /> GitHub</a>
-              <a className="button secondary" href={socials.linkedin} {...external}><Linkedin size={17} /> LinkedIn</a>
+              <a className="button secondary" href="#contact">Contact me</a>
             </div>
-            <ul className="proof" aria-label="Research and experience">
-              <li><a href="#patent">Published patent application</a></li>
-              <li><a href="#ieee-paper">IEEE conference paper</a></li>
-              <li><a href="#experience">{experience.length} internships</a></li>
-            </ul>
+            <div className="hero-links">
+              <a href={socials.github} {...external}><Github size={17} aria-hidden="true" /> GitHub</a>
+              <a href={socials.linkedin} {...external}><Linkedin size={17} aria-hidden="true" /> LinkedIn</a>
+              <a href="/Bhavya-Chauhan-Resume.pdf" download><Download size={17} aria-hidden="true" /> Resume PDF</a>
+            </div>
           </div>
-          <aside className="hero-index" aria-label="Selected work">
-            <p>Selected work</p>
-            <ul className="highlights">{highlights.map(item => <li key={item.id}>
-              <a href={`#${item.id}`}><strong>{item.value}</strong><span><b>{item.name}</b>{item.text}</span><ArrowUpRight size={16} aria-hidden="true" /></a>
-            </li>)}</ul>
-          </aside>
+          <figure className="portrait">
+            <div className="portrait-plate">
+              <Image src="/portrait/bhavya-chauhan.jpg" width={319} height={343} alt="Bhavya Chauhan smiling, in a dark suit and a blue striped tie against a yellow wall" priority sizes="(max-width: 900px) 260px, 340px" />
+            </div>
+            <figcaption><strong>Engineer. Researcher. Builder.</strong><span>Manipal University Jaipur, class of 2027</span></figcaption>
+          </figure>
         </div>
-        <TechMarquee rows={marqueeRows} />
+        <ul className="wrap ledger" aria-label="Highlights">{highlights.map(item => <li key={item.label}>
+          <a href={`#${item.id}`}><strong>{item.value}</strong><b>{item.label}</b><span>{item.detail}</span></a>
+        </li>)}</ul>
+        <a className="scroll-cue" href="#about"><ArrowDown size={15} aria-hidden="true" /> Scroll to my story</a>
       </section>
 
-      <section id="stats" className="wrap stats" aria-label="Highlights">
-        <ul className="bento">
-          <li className="tile tile-prize"><a href="#achievements"><strong>{stats[1].value}</strong><b>{stats[1].label}</b><span>{stats[1].detail}</span></a></li>
-          <li className="tile tile-work"><a href="#experience"><strong>{stats[0].value}</strong><b>{stats[0].label}</b><span>{stats[0].detail}</span>
-            <span className="tile-marks">{experience.map(job => <OrganizationMark key={job.company} organization={job.organization} />)}</span></a></li>
-          <li className="tile tile-research"><b>Research</b><a href="#patent">Published patent application <ArrowUpRight size={15} aria-hidden="true" /></a><a href="#ieee-paper">IEEE conference paper <ArrowUpRight size={15} aria-hidden="true" /></a></li>
-          {stats.slice(2, 4).map(stat => <li key={stat.label} className="tile"><a href={stat.value === '3×' ? '#achievements' : '#leadership'}><strong>{stat.value}</strong><b>{stat.label}</b><span>{stat.detail}</span></a></li>)}
-          {/* The bar is the same number drawn out of ten. */}
-          <li className="tile tile-score"><a href="#education"><strong>{stats[4].value}</strong><b>{stats[4].label}</b><span>{stats[4].detail}</span><i aria-hidden="true" /></a></li>
-        </ul>
+      <Suspense><TechMarquee rows={marqueeRows} /></Suspense>
+
+      <section id="about" className="wrap section about">
+        <p className="eyebrow">About</p>
+        <div>
+          <h2>{about.lead}</h2>
+          <details className="disclosure story">
+            <summary>Read the longer story <ChevronDown size={16} aria-hidden="true" /></summary>
+            <ol className="chapters">{about.chapters.map(chapter => <li key={chapter.title}><span>{chapter.when}</span><div><h3>{chapter.title}</h3><p>{chapter.text}</p></div></li>)}</ol>
+            <p className="story-end">{about.alongside}</p>
+          </details>
+        </div>
       </section>
 
-      <section id="activity" className="wrap section">
-        <SectionHeading label="Open source and practice" title="On GitHub" />
-        <GithubActivity />
-      </section>
-
-      <section id="projects" className="wrap section">
-        <SectionHeading label="What I have built" title="Projects" intro="The problem, the result and a preview you can click through." />
-        <ProjectFilters />
-        <div id="project-list" className="project-list">{projects.map((project, index) => <ProjectShowcase key={project.id} project={project} index={index} />)}</div>
-      </section>
-
-      <section id="research" className="section band">
+      <section id="projects" className="section">
         <div className="wrap">
-        <SectionHeading label="Patent and publication" title="Research &amp; Publications" />
-        <Research />
+          <SectionHeading label="Selected work" title="Built to solve something" intro="Three projects, each with its problem, result, limits and a full case study." />
+          <ProjectFilters />
+          <Suspense><Work /></Suspense>
+        </div>
+      </section>
+
+      <section id="lab" className="section night">
+        <div className="wrap">
+          <SectionHeading label="Engineering Lab" title="Try the ideas" intro="Small, honest models of how each project works, running on invented sample data." />
+          <Suspense><Lab /></Suspense>
+        </div>
+      </section>
+
+      <section id="research" className="section">
+        <div className="wrap">
+          <SectionHeading label="Research and innovation" title="On the record" intro="A published patent application and an IEEE conference paper." />
+          <Suspense><Research /></Suspense>
         </div>
       </section>
 
       <section id="experience" className="wrap section">
-        <SectionHeading label="Where I have worked" title="Journey" />
+        <SectionHeading label="Professional experience" title="Where I have worked" />
         <ol className="timeline">{experience.map(job => <li key={job.company}>
           <div className="timeline-meta">
             <OrganizationMark organization={job.organization} />
@@ -112,73 +128,92 @@ export default function Home() {
             <h3>{job.role}</h3>
             <p className="company">{job.company}</p>
             <ul className="bullets">{job.points.map(point => <li key={point}>{point}</li>)}</ul>
-            <a className="text-link" href={job.certificate} aria-label={`${job.company} internship certificate`} {...external}>Certificate <ArrowUpRight size={14} /></a>
+            <ul className="tags" aria-label="Technologies used">{job.tech.map(item => <li key={item}>{item}</li>)}</ul>
+            <a className="text-link" href={job.certificate} aria-label={`${job.company} internship certificate`} {...external}>Certificate <ArrowUpRight size={14} aria-hidden="true" /></a>
           </article>
         </li>)}</ol>
       </section>
 
-      <section id="stack" className="section band">
+      <section id="leadership" className="section band">
         <div className="wrap">
-        <SectionHeading label="Tools I use" title="Toolkit" />
-        <SkillExplorer groups={skillGroups} uses={skillUses} />
+          <SectionHeading label="Beyond the code" title="Leading with others" />
+          <div className="leadership-grid">{leadership.map(item => <article key={item.place} className="card">
+            <OrganizationMark organization={item.organization} />
+            <h3>{item.role}</h3>
+            <p className="company">{item.place}</p>
+            <p>{item.detail}</p>
+          </article>)}</div>
         </div>
       </section>
 
       <section id="achievements" className="wrap section">
-        <SectionHeading label="Awards and certifications" title="Awards" />
-        {/* The first two entries are the hackathon placings, shown larger than the certificates. */}
-        {[{ name: 'award-feature', items: achievements.slice(0, 2) }, { name: 'award-list', items: achievements.slice(2) }].map(group => <ul key={group.name} className={group.name}>{group.items.map(item => <li key={item.title}>
+        <SectionHeading label="Awards and certifications" title="Hall of achievements" />
+        {[{ name: 'award-feature', items: featured }, { name: 'award-list', items: credentials }].map(group => <ul key={group.name} className={group.name}>{group.items.map(item => <li key={item.title}>
           <span className="award-key">{item.key}</span>
           <div><h3>{item.title}</h3><p>{item.detail}</p></div>
-          <a className="text-link" href={item.href} aria-label={`View proof: ${item.title}`} {...external}>View <ArrowUpRight size={14} /></a>
+          <a className="text-link" href={item.href} aria-label={`${item.link ?? 'View proof'}: ${item.title}`} {...external}>{item.link ?? 'View proof'} <ArrowUpRight size={14} aria-hidden="true" /></a>
         </li>)}</ul>)}
       </section>
 
-      <section id="leadership" className="wrap section">
-        <SectionHeading label="Beyond the code" title="Leadership" />
-        <div className="leadership-grid">{leadership.map(item => <article key={item.place} className="card">
-          <OrganizationMark organization={item.organization} />
-          <h3>{item.role}</h3>
-          <p className="company">{item.place}</p>
-          {item.detail && <details className="disclosure">
-            <summary>Responsibilities <ChevronDown size={15} aria-hidden="true" /></summary>
-            <p>{item.detail}</p>
-          </details>}
-        </article>)}</div>
-      </section>
+      {approvedPhotos.length > 0 && <section id="journey" className="wrap section">
+        <SectionHeading label="Moments" title="The journey in frames" />
+        <Journey photos={approvedPhotos} />
+      </section>}
 
       <section id="education" className="wrap section">
-        <SectionHeading label="Where I studied" title="Education" />
-        <ol className="education-list">{education.map(item => <li key={item.school}>
+        <SectionHeading label="Education" title="Where I learned" />
+        <div className="university">
+          <OrganizationMark organization="manipal" />
+          <div>
+            <h3>{education[0].school}</h3>
+            <p>{education[0].course}, {education[0].years}</p>
+            <ul className="tags">
+              <li><a href="#research">Research: patent application and IEEE paper</a></li>
+              <li><a href="#leadership">Student Research Forum and placements</a></li>
+              <li><a href="#achievements">Student Excellence Award, 3 times</a></li>
+            </ul>
+          </div>
+          <strong>{education[0].score}</strong>
+        </div>
+        <ol className="education-list">{education.slice(1).map(item => <li key={item.school}>
           <span className="years">{item.years}</span>
           <div><h3>{item.school}</h3><p>{item.course}</p></div>
           <strong>{item.score}</strong>
         </li>)}</ol>
       </section>
 
+      <section id="stack" className="section band">
+        <div className="wrap">
+          <SectionHeading label="Toolkit" title="What I work with" />
+          <Suspense><SkillExplorer groups={skillGroups} uses={skillUses} /></Suspense>
+        </div>
+      </section>
+
+      <section id="activity" className="wrap section">
+        <SectionHeading label="Open source and practice" title="On GitHub" />
+        <Suspense><GithubActivity /></Suspense>
+      </section>
+
       <section id="contact" className="section contact-section">
         <div className="wrap contact-grid">
           <div>
             <p className="eyebrow">Contact</p>
-            <h2>Let&apos;s<br />talk.</h2>
-            <p className="section-intro">For a role, a collaboration or a conversation about something you&apos;re building, send me a message.</p>
+            <h2>Let&apos;s build<br />something <em>real.</em></h2>
+            <p className="section-intro">I am open to opportunities. Write about a role, a collaboration or something you are building.</p>
             <div className="email-row">
-              <a className="email-link" href={`mailto:${socials.email}`}>{socials.email}<ArrowUpRight size={17} /></a>
+              <a className="email-link" href={`mailto:${socials.email}`}>{socials.email}<ArrowUpRight size={17} aria-hidden="true" /></a>
               <CopyButton value={socials.email} label="Copy email address" />
             </div>
             <div className="contact-socials">
-              <a href={socials.linkedin} {...external}><Linkedin size={17} /> LinkedIn</a>
-              <a href={socials.github} {...external}><Github size={17} /> GitHub</a>
+              <a href={socials.linkedin} {...external}><Linkedin size={17} aria-hidden="true" /> LinkedIn</a>
+              <a href={socials.github} {...external}><Github size={17} aria-hidden="true" /> GitHub</a>
+              <a href="/Bhavya-Chauhan-Resume.pdf" download><Download size={17} aria-hidden="true" /> Resume</a>
             </div>
           </div>
-          <ContactForm configured={Boolean(process.env.RESEND_API_KEY && process.env.RESEND_FROM_EMAIL)} />
+          <Suspense><ContactForm configured={Boolean(process.env.RESEND_API_KEY && process.env.RESEND_FROM_EMAIL)} /></Suspense>
         </div>
       </section>
     </main>
-    <footer className="footer-band"><div className="wrap footer">
-      <p>© {new Date().getFullYear()} Bhavya Chauhan</p>
-      <span>New Delhi, India</span>
-      <a href="#home">Back to top <ArrowUpRight size={14} /></a>
-    </div></footer>
+    <Footer />
   </>;
 }
