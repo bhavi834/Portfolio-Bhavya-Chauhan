@@ -1,6 +1,6 @@
 # Bhavya Chauhan | Portfolio
 
-An accessible, responsive Next.js App Router portfolio with TypeScript, a dark and light theme, local technology assets and a server-side Resend contact endpoint. The existing project used plain CSS, not Tailwind; that setup is retained.
+An accessible, responsive Next.js App Router portfolio with TypeScript, dark, light and system themes, local technology assets and a server-side Resend contact endpoint. The existing project used plain CSS, not Tailwind; that setup is retained.
 
 ## Run locally
 
@@ -35,12 +35,32 @@ The activity section reads the public contribution calendar and repository list 
 
 ## Content and assets
 
-- `app/data.ts`: all portfolio content (projects, flow steps, experience, skills, achievements, leadership, education).
-- `app/page.tsx`: section layout. `app/globals.css`: both colour themes, responsive layout and reduced-motion rules.
-- `public/logos`: locally stored Devicon assets and organization marks; see `SOURCES.md`.
-- `public/projects`: project logos and screenshots; sources are listed in `public/logos/SOURCES.md`.
-- `public/Bhavya-Chauhan-Resume.pdf`: the public copy of the resume, without the phone number, school record links or private repository links, and with wording matched to the site.
-- `scripts/create-public-resume.py "path/to/private-resume.pdf"`: rebuild that copy (needs `pip install pymupdf pymupdf-fonts`). The wording changes are listed in the script's `WORDING` table. Keep the private original outside this repository.
+- `app/data.ts`: highlights, About story, projects, research, experience, skills, awards, leadership and education.
+- `app/content/photos.ts`: the photo journey.
+- `app/page.tsx`: home page order. `app/projects/[id]`: one shareable case study per project.
+- `app/globals.css`: design tokens, both themes, responsive layout and motion.
+- `docs/SOURCES.md`: where each fact comes from. `public/logos/SOURCES.md`: image and logo sources.
+- `public/Bhavya-Chauhan-Resume.pdf`: the public resume, without the phone number or private links.
+- `scripts/create-public-resume.py "path/to/private-resume.pdf"`: rebuild it (needs `pip install pymupdf pymupdf-fonts`). Keep the private original outside this repository.
+
+## Adding things later
+
+**A photograph.** Only add pictures you are allowed to publish, and ask anyone recognisable in them.
+
+```sh
+pip install pillow
+python scripts/add-photo.py "C:/path/to/photo.jpg" hpe-final-2026
+```
+
+Paste the printed entry into the `photos` list in `app/content/photos.ts`, fill in the title, caption, category, date, event and alt text, and change `permission` to `'approved'`. The section appears once one photo is approved. `featured: true` makes a photo large; `related` links it to a project or section.
+
+**A project.** Add its id to the `Project` type in `app/data.ts`, then add an entry to `projects`. The home page, case study page, sitemap and command palette pick it up. Add a `.spread.tone-<id>` layout in `app/globals.css`, and a demonstration in `app/components/lab.tsx` if it has one.
+
+**Research.** Add an entry to `research` in `app/data.ts`, with `tags`, `method`, `timeline` and `citation`.
+
+**An award or certificate.** Add to `achievements`. The first three are shown large.
+
+**Experience.** Add to `experience`, newest first. A new employer logo goes in `public/logos` and `app/components/organization-mark.tsx`.
 
 Fonts are downloaded from Google Fonts at build time by `next/font` and then served by the site.
 
@@ -53,10 +73,12 @@ npm test
 npm run build
 ```
 
-The six contact tests cover missing setup, malformed and oversized input, cross-origin requests, validation, spam, throttling, provider acceptance and provider failures. They make no real email requests.
+The contact tests cover missing setup, malformed and oversized input, cross-origin requests, validation, spam, throttling, provider acceptance and provider failures, and make no real email requests. The content tests check the wording and privacy rules.
+
+If a build fails with `EINVAL ... readlink` inside OneDrive, delete the `.next` folder and build again.
 
 ## Security notes
 
-`npm audit` reported 0 vulnerabilities on 27 December 2026. `package.json` overrides PostCSS to `^8.5.23`, and holds the `minimatch` used by the ESLint TypeScript parser at `^11.0.8` or later, because earlier 11.x releases have high-severity advisories. Next.js is on the 15.5 maintenance line. Run `npm audit` again before each deployment.
+`npm audit` reported 0 vulnerabilities on 1 January 2027. `package.json` overrides PostCSS to `^8.5.23`, and holds the `minimatch` used by the ESLint TypeScript parser at `^11.0.8` or later, because earlier 11.x releases have high-severity advisories. Next.js is on the 15.5 maintenance line. Run `npm audit` again before each deployment.
 
 Responses set `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy` and a limited `Content-Security-Policy` (framing, base URI, form targets and plugins; it does not restrict scripts).
