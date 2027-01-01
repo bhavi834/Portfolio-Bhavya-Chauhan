@@ -68,6 +68,12 @@ Fonts are downloaded from Google Fonts at build time by `next/font` and then ser
 
 Below the first screen, sections stay as server HTML and hydrate only when they come near the screen or are touched (`app/components/defer.tsx`). Wrap a new interactive section in `<Suspense><Defer section="its-id">`. Change the URL with `jumpTo` in `app/components/jump.ts`, not `history.pushState`: a Next.js router update would empty sections that are still waiting.
 
+## Interactive parts
+
+- Hero lens (`app/components/hero-lens.tsx`) and dated record (`app/components/record.tsx`) work with radio buttons and CSS only. Add a record entry only when its date is printed on a certificate or a published record.
+- Lab demos (`app/components/demos`) run on invented data. Keep that label, and keep SafeVision to hard hats with Compliant and Unknown results.
+- Research pictures (`app/components/research-visual.tsx`) repeat what each published abstract states.
+
 ## Developer console
 
 Press the backtick key, choose it in the search palette, use the footer link or add `?view=console` to the address. It runs a fixed set of commands over the same data as the page.

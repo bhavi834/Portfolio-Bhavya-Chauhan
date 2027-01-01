@@ -30,6 +30,8 @@ export function GithubExplorer({ start, counts, levels, repos, mix }: Props) {
 
   const months = [...shown.reduce((map, day) => map.set(day.date.slice(0, 7), (map.get(day.date.slice(0, 7)) ?? 0) + day.count), new Map<string, number>())];
   const peak = Math.max(1, ...months.map(([, sum]) => sum));
+  const week = shown.reduce((sums, day) => { sums[new Date(day.date).getUTCDay()] += day.count; return sums; }, [0, 0, 0, 0, 0, 0, 0]);
+  const weekPeak = Math.max(1, ...week);
   const mixed = mix.reduce((sum, item) => sum + item.count, 0);
 
   useEffect(() => {
@@ -78,6 +80,8 @@ export function GithubExplorer({ start, counts, levels, repos, mix }: Props) {
         const name = month.format(new Date(`${key}-01`));
         return <li key={key} title={`${sum} contributions in ${name}`}><span style={{ height: `${Math.max(sum / peak * 100, sum ? 4 : 0)}%` }} /><small aria-hidden="true">{name.slice(0, 1)}</small><em className="sr-only">{name}: {sum}</em></li>;
       })}</ol>
+      <h4 className="github-sub">By day of the week</h4>
+      <ol className="week-bars">{week.map((sum, index) => <li key={index}><small>{['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][index]}</small><span style={{ width: `${sum / weekPeak * 100}%` }} /><b>{sum}</b></li>)}</ol>
     </> : <p className="github-empty">The activity calendar is unavailable right now. You can see it on the GitHub profile.</p>}
 
     {mixed > 0 && <>

@@ -1,5 +1,5 @@
 'use client';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, CheckCircle2, LoaderCircle } from 'lucide-react';
 import { socials } from '../data';
 
@@ -20,6 +20,26 @@ export function ContactForm({ configured }: { configured: boolean }) {
   const startedAt = useRef(Date.now());
   const formRef = useRef<HTMLFormElement>(null);
   const [draft, setDraft] = useState({ subject: '', message: '' });
+  const [kept, setKept] = useState(false);
+  const store = 'contact-draft';
+  // A half-written message survives a reload. It stays in this browser and is never sent from here.
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(store) ?? 'null');
+      if (!saved) return;
+      for (const name of ['subject', 'message'] as const) (formRef.current!.elements.namedItem(name) as HTMLInputElement).value = saved[name] ?? '';
+      setDraft({ subject: saved.subject ?? '', message: saved.message ?? '' }); setKept(true);
+    } catch { /* Blocked or damaged storage: start empty. */ }
+  }, []);
+  useEffect(() => {
+    if (!draft.subject && !draft.message) return;
+    try { localStorage.setItem(store, JSON.stringify(draft)); setKept(true); } catch { /* Nothing to keep. */ }
+  }, [draft]);
+  function forget() {
+    try { localStorage.removeItem(store); } catch { /* Already gone. */ }
+    for (const name of ['subject', 'message']) (formRef.current!.elements.namedItem(name) as HTMLInputElement).value = '';
+    setDraft({ subject: '', message: '' }); setKept(false);
+  }
   // Opens the visitor's own mail app with what they typed, for when the form cannot send.
   const mailto = `mailto:${socials.email}?subject=${encodeURIComponent(draft.subject)}&body=${encodeURIComponent(draft.message)}`;
   function pick(topic: string) {
@@ -54,7 +74,7 @@ export function ContactForm({ configured }: { configured: boolean }) {
       const response = await fetch('/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...values, startedAt: startedAt.current }), signal: AbortSignal.timeout(20000) });
       const result = await response.json().catch(() => null);
       if (!response.ok || result?.success !== true) throw new Error(result?.error || 'Your message could not be sent. Please email me directly.');
-      setState('success'); setMessage('Your message has been accepted for delivery. Thanks for reaching out!'); form.reset(); setDraft({ subject: '', message: '' }); startedAt.current = Date.now();
+      setState('success'); setMessage('Your message has been accepted for delivery. Thanks for reaching out!'); form.reset(); forget(); startedAt.current = Date.now();
     } catch (error) {
       setState('error');
       setMessage(error instanceof TypeError ? 'Unable to connect. Please check your connection or email me directly.' : error instanceof Error && error.name !== 'TimeoutError' ? error.message : 'The request timed out. Please try again or email me directly.');
@@ -65,6 +85,7 @@ export function ContactForm({ configured }: { configured: boolean }) {
     <div className="topics" role="group" aria-label="Quick subjects">{topics.map(topic => <button key={topic} type="button" aria-pressed={draft.subject === topic} onClick={() => pick(topic)}>{topic}</button>)}</div>
     <label htmlFor="subject">Subject<input id="subject" name="subject" placeholder="What would you like to discuss?" required minLength={3} maxLength={120} {...invalid('subject')} />{hint('subject')}</label>
     <label htmlFor="message">Message<textarea id="message" name="message" placeholder="Tell me a little about it..." required minLength={10} maxLength={5000} rows={5} {...invalid('message')} />{hint('message')}<span className="counter" aria-hidden="true">{draft.message.length} / 5000</span></label>
+    {kept && <p className="draft-note">Draft kept on this device. <button type="button" onClick={forget}>Discard it</button></p>}
     <div className="honeypot" aria-hidden="true"><label htmlFor="website">Leave this field empty<input id="website" name="website" tabIndex={-1} autoComplete="off" /></label></div>
     {!configured && <p id="email-setup-note" className="setup-note">The contact form is awaiting email setup. Please use the direct email link for now.</p>}
     <div className="form-bottom"><span>{configured ? 'Your message is sent securely.' : 'You can always reach me by email.'}</span><button className="button primary" disabled={!configured || state === 'loading'} type="submit">{state === 'loading' ? <>Sending <LoaderCircle className="spinner" size={16} /></> : <>Send message <ArrowUpRight size={16} /></>}</button></div>

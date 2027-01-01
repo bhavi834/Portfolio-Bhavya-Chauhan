@@ -17,6 +17,14 @@ const flipShortcuts = () => { try { localStorage.setItem('shortcuts', shortcutsO
 
 const open = (href: string) => window.open(href, '_blank', 'noopener,noreferrer');
 
+/** j and k move to the next and previous section. */
+function step(by: number) {
+  const sections = [...document.querySelectorAll<HTMLElement>('main > section')];
+  const at = sections.findLastIndex(section => section.getBoundingClientRect().top < 120);
+  const next = sections[Math.min(Math.max(by < 0 && sections[at]?.getBoundingClientRect().top < -40 ? at : at + by, 0), sections.length - 1)];
+  if (next) goTo(next.id);
+}
+
 const commands: Command[] = [
   ...[...navLinks, ...moreLinks].map(link => ({ group: 'Go to', label: link.label, keys: jumpKey(link.id) && `g ${jumpKey(link.id)}`, run: () => goTo(link.id) })),
   ...projects.map(project => ({ group: 'Projects', label: project.name, keywords: `${project.kind} ${project.stack.map(skill => skill.name).join(' ')}`, run: () => goTo(`project-${project.id}`) })),
@@ -26,6 +34,7 @@ const commands: Command[] = [
   ...research.map(item => ({ group: 'Research', label: item.short, keywords: item.title, run: () => goTo(item.id) })),
   ...skillGroups.flatMap(group => group.skills).map(skill => ({ group: 'Skills', label: skill.name, run: () => { goTo('stack'); request('skill', skill.name); } })),
   { group: 'Actions', label: 'Quick profile', keywords: 'recruiter summary hire', run: () => window.dispatchEvent(new Event('portfolio:quick')) },
+  ...['engineer', 'researcher', 'builder'].map(lens => ({ group: 'Lens', label: `Read as ${lens}`, keywords: 'hero identity view', run: () => { goTo('home'); document.getElementById(`lens-${lens}`)?.click(); } })),
   { group: 'Actions', label: 'Developer console', keywords: 'terminal command line', keys: '`', run: () => window.dispatchEvent(new Event('portfolio:console')) },
   { group: 'Actions', label: 'Preview resume', keywords: 'cv', run: () => { if (document.getElementById('home')) window.dispatchEvent(new Event('portfolio:resume')); else window.open('/Bhavya-Chauhan-Resume.pdf', '_blank'); } },
   { group: 'Actions', label: 'Download resume', keywords: 'cv pdf', run: () => { const link = document.createElement('a'); link.href = '/Bhavya-Chauhan-Resume.pdf'; link.download = ''; link.click(); } },
@@ -74,6 +83,7 @@ export function CommandPalette() {
       else if (Date.now() - leader < 1200 && jumps[key]) { event.preventDefault(); leader = 0; goTo(jumps[key]); }
       else if (key === 'g') leader = Date.now();
       else if (key === 't') toggleTheme();
+      else if (key === 'j' || key === 'k') step(key === 'j' ? 1 : -1);
       else if (key === '`') { event.preventDefault(); window.dispatchEvent(new Event('portfolio:console')); }
     };
     window.addEventListener('keydown', shortcut);
@@ -101,7 +111,7 @@ export function CommandPalette() {
           <span>{command.label}</span><small>{command.keys && single && <kbd>{command.keys}</kbd>}{command.group}</small>
         </li>)}</ul>
         {found.length === 0 && <p className="palette-empty">Nothing matches that search.</p>}
-        <p className="palette-hint">Arrow keys to move, Enter to open, Esc to close{single && ', / to search from anywhere'}</p>
+        <p className="palette-hint">Arrow keys to move, Enter to open, Esc to close{single && '. Anywhere: / search, j and k next and previous section, t theme, ` console'}</p>
       </div>}
     </dialog>
   </>;

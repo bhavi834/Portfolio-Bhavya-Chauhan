@@ -9,12 +9,14 @@ import { DocumentPreview } from './components/document-preview';
 import { Footer } from './components/footer';
 import { GithubActivity } from './components/github-activity';
 import { HeroGlow } from './components/hero-glow';
+import { HeroLens } from './components/hero-lens';
 import { Journey } from './components/journey';
 import { Lab } from './components/lab';
 import { Navigation } from './components/navigation';
 import { OrganizationMark } from './components/organization-mark';
 import { PageControls } from './components/page-controls';
 import { ProjectFilters } from './components/project-filters';
+import { Record } from './components/record';
 import { Research } from './components/research';
 import { SkillExplorer, type SkillUse } from './components/skill-explorer';
 import { TechMarquee } from './components/tech-marquee';
@@ -49,6 +51,14 @@ function SectionPhotos({ categories }: { categories: PhotoCategory[] }) {
   return <ul className="section-photos">{found.map(photo => <li key={photo.id}><a href="#journey"><Image src={photo.thumb} width={photo.width} height={photo.height} alt={photo.alt} sizes="160px" /></a></li>)}</ul>;
 }
 
+/** Where in its year an internship fell. The dates beside it say the same in words. */
+function MonthStrip({ from, to, year }: { from: number; to: number; year: number }) {
+  return <div className="month-strip" aria-hidden="true">
+    {Array.from({ length: 12 }, (_, index) => <span key={index} data-on={index + 1 >= from && index + 1 <= to || undefined}>{'JFMAMJJASOND'[index]}</span>)}
+    <b>{year}</b>
+  </div>;
+}
+
 export default function Home() {
   // Suspense boundaries let React hydrate section by section and respond in between.
   return <>
@@ -63,7 +73,7 @@ export default function Home() {
             <p className="availability"><span aria-hidden="true" /> Open to opportunities</p>
             <h1>Bhavya <em>Chauhan</em></h1>
             <p className="hero-role">Software Engineer <i aria-hidden="true">/</i> AI/ML Engineer <i aria-hidden="true">/</i> Researcher</p>
-            <p className="hero-description">I build full-stack applications and AI systems, from alert correlation to hard-hat detection, and publish research on some of the ideas behind them.</p>
+            <HeroLens />
             <div className="hero-actions">
               <a className="button primary" href="#projects">Explore projects <ArrowRight size={16} aria-hidden="true" /></a>
               <DocumentPreview title="Bhavya Chauhan" document={resume} variant="button" openOn="portfolio:resume" />
@@ -80,7 +90,7 @@ export default function Home() {
               <Image src="/portrait/bhavya-chauhan.jpg" width={319} height={343} alt="Bhavya Chauhan smiling, in a dark suit and a blue striped tie against a yellow wall" priority sizes="(max-width: 900px) 260px, 340px" />
               <p className="portrait-rail" aria-hidden="true">New Delhi and Jaipur, India</p>
             </div>
-            <figcaption><strong>Engineer. Researcher. Builder.</strong><span>Manipal University Jaipur, class of 2027</span></figcaption>
+            <figcaption><strong>Manipal University Jaipur</strong><span>Computer and Communication Engineering, class of 2027</span></figcaption>
           </figure>
         </div>
         <ul className="wrap ledger" aria-label="Highlights">{highlights.map(item => <li key={item.label}>
@@ -100,6 +110,7 @@ export default function Home() {
             <ol className="chapters">{about.chapters.map(chapter => <li key={chapter.title}><span>{chapter.when}</span><div><h3>{chapter.title}</h3><p>{chapter.text}</p></div></li>)}</ol>
             <p className="story-end">{about.alongside}</p>
           </details>
+          <Record />
         </div>
       </section>
 
@@ -135,6 +146,7 @@ export default function Home() {
           <article className="card">
             <h3>{job.role}</h3>
             <p className="company">{job.company}</p>
+            <MonthStrip from={job.months[0]} to={job.months[1]} year={job.months[2]} />
             <ul className="bullets">{job.points.map(point => <li key={point}>{point}</li>)}</ul>
             <ul className="tags" aria-label="Technologies used">{job.tech.map(item => <li key={item}>{item}</li>)}</ul>
             <CertificatePreview title={`${job.company} internship`} href={job.certificate} />

@@ -12,19 +12,21 @@ type Props = { groups: { title: string; skills: Skill[] }[]; uses: Record<string
 export function SkillExplorer({ groups, uses }: Props) {
   const [query, setQuery] = useState('');
   const [picked, setPicked] = useState('');
+  const [usedOnly, setUsedOnly] = useState(false);
   const match = query.trim().toLowerCase();
   const shown = groups
-    .map(group => ({ ...group, skills: group.skills.filter(skill => !match || skill.name.toLowerCase().includes(match) || group.title.toLowerCase().includes(match)) }))
+    .map(group => ({ ...group, skills: group.skills.filter(skill => (!usedOnly || uses[skill.name]) && (!match || skill.name.toLowerCase().includes(match) || group.title.toLowerCase().includes(match))) }))
     .filter(group => group.skills.length);
   const count = shown.reduce((sum, group) => sum + group.skills.length, 0);
   const where = picked ? uses[picked] ?? [] : [];
 
-  useEffect(() => onRequest('skill', name => { setQuery(''); setPicked(name); }), []);
+  useEffect(() => onRequest('skill', name => { setQuery(''); setUsedOnly(false); setPicked(name); }), []);
 
   return <div className="skills">
     <label className="skill-search"><Search size={17} aria-hidden="true" />
       <input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Search skills, such as React or SQL" aria-label="Search skills" />
     </label>
+    <label className="skill-used"><input type="checkbox" checked={usedOnly} onChange={event => setUsedOnly(event.target.checked)} /> Only skills with work behind them</label>
     <div className="skill-usage" role="status">
       {picked ? <>
         <p><strong>{picked}</strong>{where.length ? ' is used in' : ' is part of the toolkit. No project on this page lists it yet.'}</p>
@@ -38,6 +40,7 @@ export function SkillExplorer({ groups, uses }: Props) {
         <button type="button" className="chip" aria-pressed={picked === skill.name} data-used={uses[skill.name] ? true : undefined} onClick={() => setPicked(picked === skill.name ? '' : skill.name)}>
           {skill.icon && <span className="chip-icon"><Image src={`/logos/${skill.icon}.svg`} alt="" width={16} height={16} /></span>}
           {skill.name}
+          {uses[skill.name] && <span className="chip-count" aria-hidden="true">{uses[skill.name].length}</span>}
         </button>
       </li>)}</ul>
     </div>)}

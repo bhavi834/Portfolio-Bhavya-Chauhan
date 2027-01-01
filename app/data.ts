@@ -282,7 +282,7 @@ export type ResearchItem = {
   tags: string[];
   method: { title: string; detail: string }[];
   timeline: { when: string; what: string }[];
-  citation: { text: string; bibtex: string };
+  citation: { text: string; apa: string; bibtex: string };
   preview?: DocumentPages;
   links: { label: string; href: string }[];
 };
@@ -313,6 +313,7 @@ export const research: ResearchItem[] = [
     timeline: [{ when: '11 April 2026', what: 'Application filed' }, { when: '22 May 2026', what: 'Published in the Patent Office Journal' }],
     citation: {
       text: 'B. Chauhan and Vaishali, "Trend Prediction in Stock Market Using Spike Removal, Candlestick Patterns, and Financial Fundamentals for Investor Profiling," Indian Patent Application 202611046513 A, published 22 May 2026.',
+      apa: 'Chauhan, B., & Vaishali. (2026). Trend prediction in stock market using spike removal, candlestick patterns, and financial fundamentals for investor profiling (Indian Patent Application No. 202611046513 A).',
       bibtex: '@misc{chauhan2026trend,\n  author = {Chauhan, Bhavya and Vaishali},\n  title = {Trend Prediction in Stock Market Using Spike Removal, Candlestick Patterns, and Financial Fundamentals for Investor Profiling},\n  howpublished = {Indian Patent Application 202611046513 A},\n  year = {2026},\n  note = {Published 22 May 2026}\n}',
     },
     preview: { name: 'patent journal page', file: '/research/patent-202611046513.pdf', pages: [{ src: '/research/patent-202611046513-1.webp', width: 935, height: 1210 }] },
@@ -339,6 +340,7 @@ export const research: ResearchItem[] = [
     timeline: [{ when: '2026', what: 'Published in the proceedings of IEEE GCON 2026' }],
     citation: {
       text: 'R. Agnihotri, B. Chauhan and A. Chaurasia, "Federated Learning with Dynamic Fluid Antennas for Real-Time Edge AI in Autonomous Vehicles," 2026 IEEE Guwahati Subsection Conference (GCON), 2026, doi: 10.1109/GCON69192.2026.11648915.',
+      apa: 'Agnihotri, R., Chauhan, B., & Chaurasia, A. (2026). Federated learning with dynamic fluid antennas for real-time edge AI in autonomous vehicles. In 2026 IEEE Guwahati Subsection Conference (GCON). https://doi.org/10.1109/GCON69192.2026.11648915',
       bibtex: '@inproceedings{agnihotri2026federated,\n  author = {Agnihotri, Rishit and Chauhan, Bhavya and Chaurasia, Amit},\n  title = {Federated Learning with Dynamic Fluid Antennas for Real-Time Edge AI in Autonomous Vehicles},\n  booktitle = {2026 IEEE Guwahati Subsection Conference (GCON)},\n  year = {2026},\n  doi = {10.1109/GCON69192.2026.11648915}\n}',
     },
     links: [
@@ -354,6 +356,7 @@ export const experience = [
     role: 'Software Development Intern',
     tech: ['Next.js', 'React', 'Laravel', 'REST APIs', 'SQL'],
     dates: 'June 2026 to July 2026',
+    months: [6, 7, 2026],
     location: 'Remote',
     points: [
       'Engineered frontend modules with Next.js and React for a multi-tenant CMS, integrating Laravel REST APIs and SQL queries for CRUD and content management workflows.',
@@ -368,6 +371,7 @@ export const experience = [
     role: 'SAP ABAP Intern',
     tech: ['SAP ABAP', 'Module Pool (Dynpro)', 'Open SQL', 'ALV reports', 'Adobe PDF forms'],
     dates: 'June 2025 to July 2025',
+    months: [6, 7, 2025],
     location: 'New Delhi, on-site',
     points: [
       'Developed an EMD (Earnest Money Deposit) Management System for Project ICE using SAP ABAP, Module Pool (Dynpro) and Open SQL.',

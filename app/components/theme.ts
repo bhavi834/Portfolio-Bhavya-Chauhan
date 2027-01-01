@@ -3,7 +3,10 @@ export type ThemeChoice = 'light' | 'dark' | 'system';
 const systemTheme = () => window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
 
 export function setTheme(choice: ThemeChoice) {
-  document.documentElement.dataset.theme = choice === 'system' ? systemTheme() : choice;
+  const paint = () => { document.documentElement.dataset.theme = choice === 'system' ? systemTheme() : choice; };
+  // A short cross-fade where the browser offers one and motion is welcome.
+  if (document.startViewTransition && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(paint);
+  else paint();
   try {
     if (choice === 'system') localStorage.removeItem('theme'); else localStorage.setItem('theme', choice);
   } catch { /* Storage can be blocked; the switch still works for this visit. */ }

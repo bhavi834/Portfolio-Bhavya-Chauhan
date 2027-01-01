@@ -17,11 +17,14 @@ const help = [
   'awards                hackathon placings and awards',
   'experience            internships',
   'research              patent application and paper',
+  'cat <project>         summary, result and stack',
+  'lens <name>           engineer, researcher or builder',
+  'history               what you have typed',
   'goto <section>        jump to a section',
   'theme light|dark|system',
   'resume                download the resume',
   'contact               email and profiles',
-  'clear, exit',
+  'clear, exit           Tab completes, arrows recall',
 ];
 
 /** A small command line over the same facts as the page. It looks things up and moves around; it is not a chatbot. */
@@ -48,6 +51,9 @@ export default function DevConsole({ asked }: { asked: number }) {
       case 'help': return help;
       case 'about': case 'whoami': return ['Bhavya Chauhan. Software Engineer, AI/ML Engineer and Researcher.', 'Computer and Communication Engineering, Manipal University Jaipur, 2023 to 2027.'];
       case 'projects': case 'ls': return projects.map(item => `${item.id.padEnd(12)}${item.kind}`);
+      case 'cat': return project ? [project.summary, ...project.result, `Stack: ${project.stack.map(skill => skill.name).join(', ')}`] : [choose];
+      case 'history': return history.current.slice(0, -1).map((item, index) => `${String(index + 1).padStart(3)}  ${item}`);
+      case 'lens': { const radio = document.getElementById(`lens-${arg}`); if (!radio) return ['Use lens engineer, lens researcher or lens builder, on the front page.']; go('home'); radio.click(); return []; }
       case 'open': if (!project) return [choose]; window.location.assign(`/projects/${project.id}`); return [`Opening ${project.name}.`];
       case 'demo': if (!project) return [choose]; go('lab'); request('demo', project.id); return [`Running the ${project.name} demonstration.`];
       case 'skills': {
@@ -78,7 +84,17 @@ export default function DevConsole({ asked }: { asked: number }) {
     setLines(current => [...current, { text: command, typed: true }, ...output]);
   }
 
+  // Tab completes a command, then its argument.
+  function complete() {
+    const words = value.toLowerCase().split(' ');
+    const pool = words.length === 1 ? help.map(line => line.split(/[ ,]/)[0]) : words[0] === 'goto' ? sections : words[0] === 'theme' ? ['light', 'dark', 'system'] : words[0] === 'lens' ? ['engineer', 'researcher', 'builder'] : projects.map(item => item.id);
+    const found = pool.filter(item => item.startsWith(words[words.length - 1]));
+    if (found.length === 1) setValue([...words.slice(0, -1), found[0]].join(' ') + ' ');
+    else if (found.length > 1) setLines(current => [...current, { text: found.join('  ') }]);
+  }
+
   function recall(event: React.KeyboardEvent) {
+    if (event.key === 'Tab' && value && !event.shiftKey) { event.preventDefault(); complete(); return; }
     if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
     event.preventDefault();
     at.current = Math.max(0, Math.min(history.current.length, at.current + (event.key === 'ArrowUp' ? -1 : 1)));

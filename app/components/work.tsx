@@ -1,7 +1,9 @@
 import Image from 'next/image';
 import { ArrowRight, ArrowUpRight, ChevronDown } from 'lucide-react';
 import { projects, type Project } from '../data';
+import { ArchitectureDiagram } from './architecture-diagram';
 import { CopyButton } from './copy-button';
+import { DemoButton } from './demo-button';
 import { ProjectGallery } from './project-gallery';
 import { SkillChip } from './tech';
 
@@ -47,8 +49,18 @@ export function Work() {
         <ul className="chips" aria-label={`${project.name} tech stack`}>{project.stack.map(skill => <SkillChip key={skill.name} skill={skill} />)}</ul>
         <div className="project-links">
           <a className="button primary small" href={`/projects/${project.id}`}>{project.name} case study <ArrowRight size={14} aria-hidden="true" /></a>
+          <DemoButton id={project.id} name={project.name} />
           <ProjectLinks project={project} />
         </div>
       </div>
+
+      <details className="disclosure spread-inside">
+        <summary>Inside {project.name}: architecture, decisions and limits <ChevronDown size={16} aria-hidden="true" /></summary>
+        <ArchitectureDiagram name={project.name} stages={project.architecture} />
+        <div className="inside-notes">
+          <div><h4>Decisions</h4><dl>{project.study.decisions.map(item => <div key={item.title}><dt>{item.title}</dt><dd>{item.detail}</dd></div>)}</dl></div>
+          <div><h4>Limits</h4><ul className="bullets">{project.study.limits.map(line => <li key={line}>{line}</li>)}</ul></div>
+        </div>
+      </details>
     </article>)}</div>;
 }

@@ -2,6 +2,7 @@ import { ArrowUpRight, ChevronDown, FileText } from 'lucide-react';
 import { research } from '../data';
 import { CopyButton } from './copy-button';
 import { DocumentPreview } from './document-preview';
+import { ResearchVisual } from './research-visual';
 
 export function Research() {
   return <>
@@ -21,6 +22,7 @@ export function Research() {
           <dt>{fact.label}</dt>
           <dd>{fact.value}{fact.copy && <CopyButton value={fact.value} label={`Copy ${fact.label}`} />}</dd>
         </div>)}</dl>
+        <ResearchVisual id={item.id} />
         <ul className="tags" aria-label="Topics">{item.tags.map(tag => <li key={tag}>{tag}</li>)}</ul>
         <ol className="research-timeline" aria-label="Timeline">{item.timeline.map(step => <li key={step.what}><strong>{step.when}</strong>{step.what}</li>)}</ol>
         <details className="disclosure">
@@ -34,7 +36,10 @@ export function Research() {
         <details className="disclosure">
           <summary>Citation formats <ChevronDown size={15} aria-hidden="true" /></summary>
           <div className="citations">
-            <p>{item.citation.text}</p>
+            <h4>IEEE</h4><p>{item.citation.text}</p>
+            <h4>APA</h4><p>{item.citation.apa}</p>
+            <CopyButton value={item.citation.apa} label={`APA: copy citation, ${item.short}`} text="Copy APA" />
+            <a className="text-link" href={`data:application/x-bibtex;charset=utf-8,${encodeURIComponent(item.citation.bibtex)}`} download={`chauhan-2026-${item.id}.bib`}>Download .bib file</a>
             <pre tabIndex={0} aria-label={`BibTeX for ${item.short}`}>{item.citation.bibtex}</pre>
           </div>
         </details>
