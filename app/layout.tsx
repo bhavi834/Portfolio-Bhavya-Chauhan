@@ -59,11 +59,14 @@ const works = {
 const themeScript = "try{var t=null;try{t=localStorage.getItem('theme')}catch(e){}document.documentElement.dataset.theme=t==='light'||t==='dark'?t:matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}catch(e){}";
 // Off-screen sections skip layout during the first load only. The first interaction lays out the whole
 // page before any jump is calculated, so navigation links land exactly.
+// Arriving on an anchor, the smooth scroll can be cut short while the page settles (seen in WebKit),
+// so it is finished once after load unless the visitor has already taken over.
+const arriveScript = "if(location.hash)(function(){var u=0;['wheel','touchstart','pointerdown','keydown'].forEach(function(n){addEventListener(n,function(){u=1},{once:true,capture:true,passive:true})});addEventListener('load',function(){setTimeout(function(){var t=!u&&document.getElementById(location.hash.slice(1));if(t)t.scrollIntoView({behavior:'instant'})},300)})})()";
 const layoutScript = "(function(){var d=document.documentElement,e=['pointerdown','keydown','wheel','touchstart'],f=function(){d.dataset.full='';e.forEach(function(n){removeEventListener(n,f,true)})};if(location.hash)f();else e.forEach(function(n){addEventListener(n,f,{capture:true,passive:true})})})()";
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return <html lang="en" data-theme="dark" className={`${body.variable} ${heading.variable}`} suppressHydrationWarning>
-    <head><script dangerouslySetInnerHTML={{ __html: themeScript + ';' + layoutScript }} /></head>
+    <head><script dangerouslySetInnerHTML={{ __html: themeScript + ';' + layoutScript + ';' + arriveScript }} /></head>
     <body>
       {children}
       {[person, works].map((data, index) => <script key={index} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, '\\u003c') }} />)}
