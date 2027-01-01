@@ -119,14 +119,17 @@ summary:focus-visible, a:focus-visible, button:focus-visible, input:focus-visibl
 .hero-links a { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; }
 .hero-links a:hover { color: var(--text); }
 
-/* The portrait sits in an arched ivory mat, over a block of the wall's amber. */
-.portrait { width: min(100%, 340px); justify-self: end; margin-right: 18px; }
-.portrait-plate { position: relative; isolation: isolate; padding: 12px; background: #f4f0e6; border-radius: 200px 200px 14px 14px; box-shadow: var(--shadow); }
-.portrait-plate::before, .portrait-plate::after { content: ''; position: absolute; z-index: -1; border-radius: inherit; }
-.portrait-plate::before { inset: 22px -18px -18px 22px; background: var(--amber); }
-.portrait-plate::after { inset: -14px 14px 14px -14px; border: 1px solid var(--tie); }
-.portrait-plate img { display: block; width: 100%; height: auto; border-radius: 188px 188px 6px 6px; }
-.portrait figcaption { margin-top: 34px; padding-left: 14px; border-left: 2px solid var(--tie); }
+/* One arch, repeated: a hairline in tie blue, an ivory mat, then the photograph, with the wall's amber
+   rising behind it from the floor. Every layer shares the same centre line. */
+.portrait { isolation: isolate; width: min(100%, 340px); justify-self: end; margin-right: 34px; }
+.portrait-plate { position: relative; padding: 10px; background: #f4f0e6; border-radius: 200px 200px 6px 6px; box-shadow: var(--shadow); }
+.portrait-plate::before, .portrait-plate::after { content: ''; position: absolute; z-index: -1; }
+.portrait-plate::before { inset: 38% -26px -14px; background: var(--amber); }
+.portrait-plate::after { inset: -16px -16px -14px; border: 1px solid var(--tie); border-bottom: 0; border-radius: 216px 216px 0 0; }
+.portrait-plate img { display: block; width: 100%; height: auto; border-radius: 190px 190px 2px 2px; }
+.portrait-rail { position: absolute; left: calc(100% + 34px); bottom: 0; margin: 0; writing-mode: vertical-rl; transform: rotate(180deg); font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+@media (max-width: 900px) { .portrait-rail { display: none; } .portrait { margin-right: 0; } }
+.portrait figcaption { margin-top: 36px; padding-left: 14px; border-left: 2px solid var(--tie); }
 .portrait figcaption strong { display: block; font: italic 400 22px/1.2 var(--font-heading), Georgia, serif; }
 .portrait figcaption span { font-size: 13px; color: var(--muted); }
 
@@ -378,13 +381,6 @@ summary:focus-visible, a:focus-visible, button:focus-visible, input:focus-visibl
 .skill-row h3 { font-size: 16px; padding-top: 5px; }
 
 
-.award-feature { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 28px; }
-.award-feature li { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; border: 1px solid var(--line); background: var(--surface); border-radius: 20px; padding: 28px; box-shadow: var(--shadow); transition: transform 0.25s, border-color 0.25s; }
-.award-feature li:hover { transform: translateY(-3px); border-color: var(--muted); }
-.award-feature .award-key { font-size: 64px; line-height: 1; }
-.award-feature h3 { font-size: 21px; margin-bottom: 6px; }
-.award-feature p { color: var(--muted); font-size: 15px; }
-.award-feature .text-link { margin-top: auto; min-height: 32px; }
 .award-list li { display: grid; grid-template-columns: 200px 1fr auto; gap: 20px; align-items: center; padding: 22px 12px; border-top: 1px solid var(--line); transition: background-color 0.2s; }
 .award-list li:hover { background: var(--surface); }
 .award-list li:last-child { border-bottom: 1px solid var(--line); }
@@ -635,7 +631,7 @@ button.chip[aria-pressed='true'] { border-color: var(--accent); background: colo
 @keyframes rise { from { opacity: 0; transform: translateY(24px); } }
 @keyframes fade { from { opacity: 0; } }
 @supports (animation-timeline: view()) {
-  .section-heading, .spread, .research-card, .leadership-grid > .card, .award-feature li, .award-list li, .timeline > li, .education-list li, .university, .github-card { animation: rise linear backwards; animation-timeline: view(); animation-range: entry 0% entry 180px; }
+  .section-heading, .spread, .research-card, .leadership-grid > .card, .podiums li, .award-list li, .timeline > li, .education-list li, .university, .github-card { animation: rise linear backwards; animation-timeline: view(); animation-range: entry 0% entry 180px; }
 }
 /* Skip layout for off-screen sections during the first load only. See layoutScript in layout.tsx. */
 html:not([data-full]) .marquee { content-visibility: auto; contain-intrinsic-size: auto 190px; }
@@ -686,7 +682,7 @@ html:not([data-full]) :is(#about, #projects, #lab, #research, #experience, #lead
   .hero-copy { display: contents; }
   .availability { order: 1; align-self: flex-start; }
   .hero h1 { order: 2; font-size: clamp(80px, 26vw, 150px); margin: 22px 0 36px; }
-  .portrait { order: 3; align-self: center; width: min(74%, 300px); margin: 0 0 30px; }
+  .portrait { order: 3; align-self: center; width: min(68%, 280px); margin: 8px 0 34px; }
   .hero-role { order: 4; }
   .hero-description { order: 5; }
   .hero-actions { order: 6; }
@@ -722,7 +718,6 @@ html:not([data-full]) :is(#about, #projects, #lab, #research, #experience, #lead
   .research-actions > a { flex: 1 1 100%; }
   .chapters li { grid-template-columns: 1fr; gap: 4px; }
   .quick dl > div { grid-template-columns: 1fr; gap: 0; }
-  .award-feature { grid-template-columns: 1fr; }
   .award-list li { grid-template-columns: minmax(0, 1fr); gap: 4px; }
   .github-card { padding: 18px; }
   .repo-list { grid-template-columns: 1fr; }
@@ -743,8 +738,6 @@ html:not([data-full]) :is(#about, #projects, #lab, #research, #experience, #lead
   .marquee { padding-bottom: 18px; }
 }
 
-.award-feature { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-@media (max-width: 900px) { .award-feature { grid-template-columns: 1fr; } }
 
 #project-list[data-filter='ai'] .project:not([data-tags~='ai']), #project-list[data-filter='fullstack'] .project:not([data-tags~='fullstack']), #project-list[data-filter='vision'] .project:not([data-tags~='vision']) { display: none; }
 .decisions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
@@ -766,3 +759,51 @@ html:not([data-full]) :is(#about, #projects, #lab, #research, #experience, #lead
 @media (max-width: 1100px) { .lab-stage { min-height: 590px; } .lab-stage .demo-loading { min-height: 560px; } }
 @media (max-width: 640px) { .lab-stage { min-height: 635px; } .lab-stage .demo-loading { min-height: 608px; } }
 .filters.small button { min-height: 40px; }
+
+/* Hackathon record: one ruled row per placing, so four results read as a list, not four boxes. */
+.podiums { list-style: none; margin: 0 0 44px; padding: 0; border-top: 2px solid currentColor; }
+.podiums li { display: grid; grid-template-columns: 150px minmax(0, 1.15fr) minmax(0, 1fr) 170px; gap: 24px; align-items: start; padding: 26px 0; border-bottom: 1px solid var(--line); }
+.podium-place { font-family: var(--font-heading); font-size: 76px; line-height: 0.85; color: var(--accent); }
+.podiums li:first-child .podium-place { font-style: italic; font-size: 92px; }
+.podiums h3 { font-size: 30px; margin: 0 0 6px; }
+.podium-what p, .podium-detail { color: var(--muted); font-size: 14px; margin: 0; }
+.podium-detail strong { display: block; color: inherit; font-weight: 600; margin-bottom: 4px; }
+.podium-proof { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+@media (max-width: 900px) {
+  .podiums li { grid-template-columns: 76px minmax(0, 1fr); gap: 8px 16px; }
+  .podium-place, .podiums li:first-child .podium-place { grid-row: span 3; font-size: 46px; }
+  .podium-detail, .podium-proof { grid-column: 2; }
+  .podium-proof { align-items: flex-start; }
+  .podiums h3 { font-size: 24px; }
+}
+
+.cert-button { background: none; border: 0; padding: 4px 0; font-family: inherit; cursor: pointer; min-height: 28px; }
+.cert-dialog { width: min(920px, 94vw); }
+.cert-dialog iframe { display: block; width: 100%; height: min(70vh, 640px); border: 0; background: #fff; }
+.cert-dialog .doc-bar p { margin: 0 auto 0 4px; font-size: 14px; min-width: 0; }
+.cert-note { margin: 0; padding: 10px 16px; font-size: 12px; color: var(--muted); }
+
+.console { width: min(720px, 94vw); padding: 0; border: 1px solid #3a4149; border-radius: 14px; background: #0d1116; color: #e8e6df; }
+.console::backdrop { background: rgb(5 7 9 / 0.65); }
+.console-body { display: flex; flex-direction: column; height: min(460px, 72vh); font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
+.console-bar { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px 8px 16px; border-bottom: 1px solid #2a3038; }
+.console-bar p { margin: 0; color: #9aa4ae; }
+.console-bar button { color: inherit; border-color: #3a4149; }
+.console-log { flex: 1; overflow: auto; padding: 12px 16px; }
+.console-log p { margin: 0 0 3px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.console-log p[data-typed] { color: #e8b83e; margin-top: 10px; }
+.console-log p[data-typed]::before { content: '> '; }
+.console form { display: flex; gap: 8px; align-items: center; padding: 10px 16px; border-top: 1px solid #2a3038; }
+.console input { flex: 1; min-width: 0; background: none; border: 0; color: inherit; font: inherit; font-size: 16px; padding: 6px 0; }
+
+/* Leadership cards share row tracks, so logos, titles, places and descriptions line up across all three. */
+@supports (grid-template-rows: subgrid) {
+  @media (min-width: 901px) {
+    .leadership-grid { grid-auto-rows: auto; }
+    .leadership-grid .card { display: grid; grid-row: span 4; grid-template-rows: subgrid; row-gap: 0; align-content: start; }
+  }
+}
+
+
+.section-photos { list-style: none; display: flex; flex-wrap: wrap; gap: 10px; margin: 28px 0 0; padding: 0; }
+.section-photos img { width: 160px; height: 110px; object-fit: cover; border-radius: 8px; }

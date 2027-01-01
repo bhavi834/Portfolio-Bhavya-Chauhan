@@ -1,8 +1,10 @@
 import Image from 'next/image';
 import { Suspense } from 'react';
 import { ArrowDown, ArrowRight, ArrowUpRight, ChevronDown, Download, Github, Linkedin } from 'lucide-react';
+import { CertificatePreview } from './components/certificate-preview';
 import { ContactForm } from './components/contact-form';
 import { CopyButton } from './components/copy-button';
+import { Defer } from './components/defer';
 import { DocumentPreview } from './components/document-preview';
 import { Footer } from './components/footer';
 import { GithubActivity } from './components/github-activity';
@@ -17,8 +19,8 @@ import { Research } from './components/research';
 import { SkillExplorer, type SkillUse } from './components/skill-explorer';
 import { TechMarquee } from './components/tech-marquee';
 import { Work } from './components/work';
-import { approvedPhotos } from './content/photos';
-import { about, achievements, education, experience, highlights, leadership, marqueeRows, projects, resume, skillGroups, socials } from './data';
+import { approvedPhotos, type PhotoCategory } from './content/photos';
+import { about, achievements, education, experience, hackathons, highlights, leadership, marqueeRows, projects, resume, skillGroups, socials } from './data';
 
 const external = { target: '_blank', rel: 'noopener noreferrer' };
 
@@ -40,10 +42,15 @@ function SectionHeading({ label, title, intro }: { label: string; title: string;
   </div>;
 }
 
+/** Approved photographs beside the section they belong to. Renders nothing until there are some. */
+function SectionPhotos({ categories }: { categories: PhotoCategory[] }) {
+  const found = approvedPhotos.filter(photo => categories.includes(photo.category)).slice(0, 6);
+  if (!found.length) return null;
+  return <ul className="section-photos">{found.map(photo => <li key={photo.id}><a href="#journey"><Image src={photo.thumb} width={photo.width} height={photo.height} alt={photo.alt} sizes="160px" /></a></li>)}</ul>;
+}
+
 export default function Home() {
   // Suspense boundaries let React hydrate section by section and respond in between.
-  // The first two awards are the hackathon placings and the third the university award: shown large.
-  const [featured, credentials] = [achievements.slice(0, 3), achievements.slice(3)];
   return <>
     <a className="skip-link" href="#main">Skip to content</a>
     <Navigation />
@@ -71,6 +78,7 @@ export default function Home() {
           <figure className="portrait">
             <div className="portrait-plate">
               <Image src="/portrait/bhavya-chauhan.jpg" width={319} height={343} alt="Bhavya Chauhan smiling, in a dark suit and a blue striped tie against a yellow wall" priority sizes="(max-width: 900px) 260px, 340px" />
+              <p className="portrait-rail" aria-hidden="true">New Delhi and Jaipur, India</p>
             </div>
             <figcaption><strong>Engineer. Researcher. Builder.</strong><span>Manipal University Jaipur, class of 2027</span></figcaption>
           </figure>
@@ -99,21 +107,21 @@ export default function Home() {
         <div className="wrap">
           <SectionHeading label="Selected work" title="Built to solve something" intro="Three projects, each with its problem, result, limits and a full case study." />
           <ProjectFilters />
-          <Suspense><Work /></Suspense>
+          <Suspense><Defer section="projects"><Work /></Defer></Suspense>
         </div>
       </section>
 
       <section id="lab" className="section night">
         <div className="wrap">
           <SectionHeading label="Engineering Lab" title="Try the ideas" intro="Small, honest models of how each project works, running on invented sample data." />
-          <Suspense><Lab /></Suspense>
+          <Suspense><Defer section="lab"><Lab /></Defer></Suspense>
         </div>
       </section>
 
       <section id="research" className="section">
         <div className="wrap">
           <SectionHeading label="Research and innovation" title="On the record" intro="A published patent application and an IEEE conference paper." />
-          <Suspense><Research /></Suspense>
+          <Suspense><Defer section="research"><Research /></Defer></Suspense>
         </div>
       </section>
 
@@ -129,9 +137,10 @@ export default function Home() {
             <p className="company">{job.company}</p>
             <ul className="bullets">{job.points.map(point => <li key={point}>{point}</li>)}</ul>
             <ul className="tags" aria-label="Technologies used">{job.tech.map(item => <li key={item}>{item}</li>)}</ul>
-            <a className="text-link" href={job.certificate} aria-label={`${job.company} internship certificate`} {...external}>Certificate <ArrowUpRight size={14} aria-hidden="true" /></a>
+            <CertificatePreview title={`${job.company} internship`} href={job.certificate} />
           </article>
         </li>)}</ol>
+        <SectionPhotos categories={['Internships']} />
       </section>
 
       <section id="leadership" className="section band">
@@ -143,16 +152,29 @@ export default function Home() {
             <p className="company">{item.place}</p>
             <p>{item.detail}</p>
           </article>)}</div>
+          <SectionPhotos categories={['IAESTE', 'University']} />
         </div>
       </section>
 
       <section id="achievements" className="wrap section">
         <SectionHeading label="Awards and certifications" title="Hall of achievements" />
-        {[{ name: 'award-feature', items: featured }, { name: 'award-list', items: credentials }].map(group => <ul key={group.name} className={group.name}>{group.items.map(item => <li key={item.title}>
+        <ol className="podiums">{hackathons.map(item => <li key={item.title}>
+          <span className="podium-place">{item.place}</span>
+          <div className="podium-what"><h3>{item.title}</h3><p>{item.event}</p></div>
+          <p className="podium-detail"><strong>{item.when}</strong>{item.detail}</p>
+          <div className="podium-proof">
+            {item.certificate && <CertificatePreview title={item.title} href={item.certificate} />}
+            {item.post && <a className="text-link" href={item.post} aria-label={`LinkedIn post: ${item.title}`} {...external}>LinkedIn post <ArrowUpRight size={14} aria-hidden="true" /></a>}
+          </div>
+        </li>)}</ol>
+        <ul className="award-list">{achievements.map(item => <li key={item.title}>
           <span className="award-key">{item.key}</span>
           <div><h3>{item.title}</h3><p>{item.detail}</p></div>
-          <a className="text-link" href={item.href} aria-label={`${item.link ?? 'View proof'}: ${item.title}`} {...external}>{item.link ?? 'View proof'} <ArrowUpRight size={14} aria-hidden="true" /></a>
-        </li>)}</ul>)}
+          {item.certificate
+            ? <CertificatePreview title={item.title} href={item.href} />
+            : <a className="text-link" href={item.href} aria-label={`View proof: ${item.title}`} {...external}>View proof <ArrowUpRight size={14} aria-hidden="true" /></a>}
+        </li>)}</ul>
+        <SectionPhotos categories={['Hackathons', 'Awards']} />
       </section>
 
       {approvedPhotos.length > 0 && <section id="journey" className="wrap section">
@@ -185,13 +207,13 @@ export default function Home() {
       <section id="stack" className="section band">
         <div className="wrap">
           <SectionHeading label="Toolkit" title="What I work with" />
-          <Suspense><SkillExplorer groups={skillGroups} uses={skillUses} /></Suspense>
+          <Suspense><Defer section="stack"><SkillExplorer groups={skillGroups} uses={skillUses} /></Defer></Suspense>
         </div>
       </section>
 
       <section id="activity" className="wrap section">
         <SectionHeading label="Open source and practice" title="On GitHub" />
-        <Suspense><GithubActivity /></Suspense>
+        <Suspense><Defer section="activity"><GithubActivity /></Defer></Suspense>
       </section>
 
       <section id="contact" className="section contact-section">
@@ -210,7 +232,7 @@ export default function Home() {
               <a href="/Bhavya-Chauhan-Resume.pdf" download><Download size={17} aria-hidden="true" /> Resume</a>
             </div>
           </div>
-          <Suspense><ContactForm configured={Boolean(process.env.RESEND_API_KEY && process.env.RESEND_FROM_EMAIL)} /></Suspense>
+          <Suspense><Defer section="contact"><ContactForm configured={Boolean(process.env.RESEND_API_KEY && process.env.RESEND_FROM_EMAIL)} /></Defer></Suspense>
         </div>
       </section>
     </main>

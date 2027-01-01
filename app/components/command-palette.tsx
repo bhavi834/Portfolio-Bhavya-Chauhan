@@ -2,6 +2,7 @@
 import { Search } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { experience, moreLinks, navLinks, projects, research, skillGroups, socials } from '../data';
+import { jumpTo as goTo } from './jump';
 import { request } from './requests';
 import { setTheme, toggleTheme } from './theme';
 
@@ -14,15 +15,6 @@ const jumpKey = (id: string) => Object.keys(jumps).find(key => jumps[key] === id
 const shortcutsOn = () => { try { return localStorage.getItem('shortcuts') !== 'off'; } catch { return true; } };
 const flipShortcuts = () => { try { localStorage.setItem('shortcuts', shortcutsOn() ? 'off' : 'on'); } catch { /* Storage can be blocked. */ } };
 
-function goTo(id: string) {
-  // Sections live on the front page. From any other page, go there first.
-  if (!document.getElementById(id)) { window.location.assign(`/#${id}`); return; }
-  window.dispatchEvent(new Event('portfolio:show-all'));
-  document.documentElement.dataset.full = '';
-  window.history.pushState(null, '', `#${id}`);
-  // Wait a frame so a filtered-out project is back before scrolling to it.
-  requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView());
-}
 const open = (href: string) => window.open(href, '_blank', 'noopener,noreferrer');
 
 const commands: Command[] = [
@@ -34,6 +26,7 @@ const commands: Command[] = [
   ...research.map(item => ({ group: 'Research', label: item.short, keywords: item.title, run: () => goTo(item.id) })),
   ...skillGroups.flatMap(group => group.skills).map(skill => ({ group: 'Skills', label: skill.name, run: () => { goTo('stack'); request('skill', skill.name); } })),
   { group: 'Actions', label: 'Quick profile', keywords: 'recruiter summary hire', run: () => window.dispatchEvent(new Event('portfolio:quick')) },
+  { group: 'Actions', label: 'Developer console', keywords: 'terminal command line', keys: '`', run: () => window.dispatchEvent(new Event('portfolio:console')) },
   { group: 'Actions', label: 'Preview resume', keywords: 'cv', run: () => { if (document.getElementById('home')) window.dispatchEvent(new Event('portfolio:resume')); else window.open('/Bhavya-Chauhan-Resume.pdf', '_blank'); } },
   { group: 'Actions', label: 'Download resume', keywords: 'cv pdf', run: () => { const link = document.createElement('a'); link.href = '/Bhavya-Chauhan-Resume.pdf'; link.download = ''; link.click(); } },
   { group: 'Actions', label: 'Switch theme', keywords: 'dark light', keys: 't', run: toggleTheme },
@@ -81,6 +74,7 @@ export function CommandPalette() {
       else if (Date.now() - leader < 1200 && jumps[key]) { event.preventDefault(); leader = 0; goTo(jumps[key]); }
       else if (key === 'g') leader = Date.now();
       else if (key === 't') toggleTheme();
+      else if (key === '`') { event.preventDefault(); window.dispatchEvent(new Event('portfolio:console')); }
     };
     window.addEventListener('keydown', shortcut);
     return () => window.removeEventListener('keydown', shortcut);

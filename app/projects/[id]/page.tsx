@@ -1,14 +1,15 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { ArchitectureDiagram } from '../../components/architecture-diagram';
 import { Footer } from '../../components/footer';
 import { Navigation } from '../../components/navigation';
+import { CertificatePreview } from '../../components/certificate-preview';
 import { ProjectGallery } from '../../components/project-gallery';
 import { SkillChip } from '../../components/tech';
 import { ProjectLinks } from '../../components/work';
-import { achievements, projects } from '../../data';
+import { hackathons, projects } from '../../data';
 import { siteOrigin } from '../../lib/site';
 
 type Props = { params: Promise<{ id: string }> };
@@ -26,7 +27,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ProjectPage({ params }: Props) {
   const project = await find(params);
   const next = projects[(projects.indexOf(project) + 1) % projects.length];
-  const award = project.id === 'alertlens' ? achievements.find(item => item.title.startsWith('HPE')) : undefined;
+  const award = project.id === 'alertlens' ? hackathons.find(item => item.title.startsWith('HPE')) : undefined;
   const data = { '@context': 'https://schema.org', '@type': 'CreativeWork', name: project.name, description: project.summary, url: new URL(`/projects/${project.id}`, siteOrigin).href, keywords: project.stack.map(skill => skill.name).join(', '), creator: { '@type': 'Person', name: 'Bhavya Chauhan', url: siteOrigin } };
 
   return <>
@@ -51,7 +52,7 @@ export default async function ProjectPage({ params }: Props) {
         <section><h2>Results</h2>
           {project.figures.length > 0 && <dl className="figures">{project.figures.map(figure => <div key={figure.label}><dt>{figure.label}</dt><dd>{figure.value}</dd></div>)}</dl>}
           <ul className="bullets">{project.result.map(line => <li key={line}>{line}</li>)}</ul>
-          {award && <a className="text-link" href={award.href} target="_blank" rel="noopener noreferrer">Hackathon certificate <ArrowUpRight size={14} aria-hidden="true" /></a>}
+          {award?.certificate && <CertificatePreview title={award.title} href={award.certificate} />}
         </section>
         <section className="case-wide"><h2>Architecture</h2><ArchitectureDiagram name={project.name} stages={project.architecture} /></section>
         <section className="case-wide"><h2>Engineering decisions</h2><ul className="decisions">{project.study.decisions.map(item => <li key={item.title}><strong>{item.title}</strong><p>{item.detail}</p></li>)}</ul></section>

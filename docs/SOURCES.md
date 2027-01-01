@@ -4,6 +4,10 @@ Where the facts on the site come from. Checked on 1 January 2027.
 
 | Fact | Source |
 | --- | --- |
+| Employer name "Grids Apps LLC" | Internship certificate issued under IAESTE |
+| MIT Research Conclave 2026, AI Idea Hack Phase 2, second place, 18 September 2026 | Certificate of Appreciation from Manipal Institute of Technology |
+| Ensylon AIOps Hackathon 2026, second runner up | Certificate from Ensylon |
+| HPE Synergy 2026 dates, 30 and 31 July 2026 | Certificate of Achievement |
 | Education, CGPA, internships, projects, metrics, awards, roles with IAESTE and placements, 40+ drives | Resume dated December 2026. The public copy is `public/Bhavya-Chauhan-Resume.pdf` |
 | Patent title, number, dates, inventors, applicant, abstract | Patent Office Journal page, `public/research/patent-202611046513.pdf` |
 | Paper title, authors, conference, abstract | IEEE publication record, https://doi.org/10.1109/GCON69192.2026.11648915 |

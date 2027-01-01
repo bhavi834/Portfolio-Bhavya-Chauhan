@@ -35,7 +35,7 @@ The activity section reads the public contribution calendar and repository list 
 
 ## Content and assets
 
-- `app/data.ts`: highlights, About story, projects, research, experience, skills, awards, leadership and education.
+- `app/data.ts`: highlights, About story, projects, research, experience, skills, hackathons, awards, leadership and education.
 - `app/content/photos.ts`: the photo journey.
 - `app/page.tsx`: home page order. `app/projects/[id]`: one shareable case study per project.
 - `app/globals.css`: design tokens, both themes, responsive layout and motion.
@@ -58,11 +58,19 @@ Paste the printed entry into the `photos` list in `app/content/photos.ts`, fill 
 
 **Research.** Add an entry to `research` in `app/data.ts`, with `tags`, `method`, `timeline` and `citation`.
 
-**An award or certificate.** Add to `achievements`. The first three are shown large.
+**A hackathon or award.** Add placings to `hackathons` and other awards to `achievements`. A certificate shared publicly on Google Drive can be previewed in place: give its `/view` link.
 
 **Experience.** Add to `experience`, newest first. A new employer logo goes in `public/logos` and `app/components/organization-mark.tsx`.
 
 Fonts are downloaded from Google Fonts at build time by `next/font` and then served by the site.
+
+## How sections load
+
+Below the first screen, sections stay as server HTML and hydrate only when they come near the screen or are touched (`app/components/defer.tsx`). Wrap a new interactive section in `<Suspense><Defer section="its-id">`. Change the URL with `jumpTo` in `app/components/jump.ts`, not `history.pushState`: a Next.js router update would empty sections that are still waiting.
+
+## Developer console
+
+Press the backtick key, choose it in the search palette, use the footer link or add `?view=console` to the address. It runs a fixed set of commands over the same data as the page.
 
 ## Checks
 

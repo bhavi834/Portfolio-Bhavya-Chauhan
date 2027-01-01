@@ -61,7 +61,7 @@ export const marqueeRows: Skill[][] = [
 
 /** Every figure comes from the resume or a published record. Each links to the detail. */
 export const highlights = [
-  { id: 'achievements', value: '₹45K', label: 'in hackathon prizes', detail: 'One 1st place, one 2nd place' },
+  { id: 'achievements', value: '4', label: 'hackathon podiums', detail: 'One 1st, two 2nd and one 3rd, with ₹45K in prizes' },
   { id: 'research', value: '2', label: 'research records', detail: 'Patent application and IEEE paper' },
   { id: 'experience', value: '2', label: 'internships', detail: 'Grids Apps LLC and ONGC' },
   { id: 'achievements', value: '3×', label: 'Student Excellence Award', detail: '2024, 2025 and 2026' },
@@ -74,7 +74,7 @@ export const about = {
     { when: '2023', title: 'Manipal University Jaipur', text: 'Began a Bachelor’s in Computer and Communication Engineering.' },
     { when: '2025', title: 'Enterprise software at ONGC', text: 'Built an Earnest Money Deposit management system in SAP ABAP as a summer intern in New Delhi.' },
     { when: '2026', title: 'Research on the record', text: 'A patent application on stock trend prediction was published, and a paper on federated learning for autonomous vehicles appears at IEEE GCON 2026.' },
-    { when: '2026', title: 'Hackathons', text: 'First place at Indo-Swiss Research Commit for Good, and second place at HPE Synergy with Team SpaceX.' },
+    { when: '2026', title: 'Hackathons', text: 'First place at Indo-Swiss Research Commit for Good, second place at HPE Synergy and at the MIT Research Conclave AI Idea Hack, and second runner up at the Ensylon AIOps Hackathon.' },
     { when: '2026', title: 'Full-stack work at Grids Apps', text: 'Built Next.js and React modules for a multi-tenant content management system as a software development intern.' },
   ],
   alongside: 'Alongside the engineering I serve as Vice President of the Student Research Forum, manage business development and internal relations for IAESTE India LC MUJ, and coordinate student placements.',
@@ -391,10 +391,16 @@ export const skillGroups: { title: string; skills: Skill[] }[] = [
   { title: 'Foundations', skills: [{ name: 'Data structures & algorithms' }, { name: 'OOP' }, { name: 'DBMS' }, { name: 'Operating systems' }, { name: 'Computer networks' }] },
 ];
 
-export const achievements: { key: string; title: string; detail: string; href: string; link?: string }[] = [
-  { key: '1st', title: 'Indo-Swiss Research Commit for Good 2026', detail: 'Hackathon win with a ₹15,000 prize.', href: 'https://lnkd.in/p/gHyjPyjd', link: 'LinkedIn post' },
-  { key: '2nd', title: 'HPE Synergy 2026 Hackathon', detail: 'Placed second with Team SpaceX, winning a ₹30,000 cash prize.', href: 'https://drive.google.com/file/d/13pECgXVZq-zTrOqCvgGL-jzXDc5oCwFz/view?usp=sharing' },
-  { key: '3×', title: 'Student Excellence Award', detail: 'Recognized in 2024, 2025 and 2026 for academics and contributions.', href: 'https://drive.google.com/file/d/1J6aZ5dNmpQXTzsaCyLzWvk7z33Y6Qhp-/view' },
+/** Every placing is backed by a certificate or a published post. Dates appear only where one is printed. */
+export const hackathons: { place: string; title: string; event: string; when: string; detail: string; certificate?: string; post?: string }[] = [
+  { place: '1st', title: 'Research Commit for Good', event: 'Indo-Swiss hackathon', when: '2026', detail: 'Won first place and a ₹15,000 prize.', post: 'https://lnkd.in/p/gHyjPyjd' },
+  { place: '2nd', title: 'AI Idea Hack, Phase 2', event: 'MIT Research Conclave 2026, Manipal Institute of Technology', when: '18 September 2026', detail: 'Secured second place in the competition.' },
+  { place: '2nd', title: 'HPE Synergy 2026 Hackathon', event: 'Innovation and Career Summit at Manipal University Jaipur, with HPE', when: '30 and 31 July 2026', detail: 'Placed second with Team SpaceX, winning a ₹30,000 cash prize.', certificate: 'https://drive.google.com/file/d/13pECgXVZq-zTrOqCvgGL-jzXDc5oCwFz/view?usp=sharing' },
+  { place: '3rd', title: 'AIOps Hackathon 2026', event: 'Ensylon', when: '2026', detail: 'Second runner up with Team SpaceX.' },
+];
+
+export const achievements: { key: string; title: string; detail: string; href: string; certificate?: boolean }[] = [
+  { key: '3×', title: 'Student Excellence Award', detail: 'Recognized in 2024, 2025 and 2026 for academics and contributions.', href: 'https://drive.google.com/file/d/1J6aZ5dNmpQXTzsaCyLzWvk7z33Y6Qhp-/view', certificate: true },
   { key: 'Cisco', title: 'Cisco Networking Academy, 2026', detail: 'Course certifications.', href: 'https://drive.google.com/drive/folders/1WZOMS2wTKLY9vayt6_W95bUfm9iZeEh2' },
   { key: 'Courses', title: 'Professional courses', detail: 'Certifications across Coursera, IBM, Microsoft and other platforms.', href: 'https://drive.google.com/drive/folders/189JBIMmpF610cYbrOPdIbzodfQOVA86T?usp=sharing' },
 ];

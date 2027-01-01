@@ -32,6 +32,8 @@ WORDING = {
     'Tech Stack:   PHP, Laravel': 'Tech Stack: PHP, Laravel, Livewire, Blade, Vue.js, Alpine.js, Tailwind CSS, Vite, MySQL/MariaDB, PHPUnit',
     'Integrated service topology inference': 'Integrated service topology inference, AI-powered remediation, and an AI Copilot with automatic failover.',
     'ACHIVEMENTS AND CERTIFICATION': 'ACHIEVEMENTS AND CERTIFICATION',
+    # The employer's name as printed on the internship certificate.
+    'Software Development Intern,Grid Apps LLC': 'Software Development Intern, Grids Apps LLC | (Remote)',
     'React.js, Next.js, Node.js': 'React.js, Next.js, Node.js, Flask, Tailwind CSS, REST APIs, JavaScript, TypeScript',
 }
 
@@ -121,7 +123,7 @@ assert not PHONE.search(text), 'A phone number is still in the public resume.'
 assert not any((link.get('uri') or '').startswith('tel:') for page in check for link in page.get_links())
 assert not any(is_private_repo(link.get('uri') or '') for page in check for link in page.get_links())
 assert set(re.findall(r'github\.com/[\w.-]+/[\w.-]+', text)) == set(), 'A repository address is written out in the resume.'
-for stale in ('safety vest', 'violation alerts', 'Next.js,HTML', 'PPE Detection', 'ACHIVEMENTS'):
+for stale in ('Grid Apps', 'safety vest', 'violation alerts', 'Next.js,HTML', 'PPE Detection', 'ACHIVEMENTS'):
     assert stale not in text, f'Outdated wording is still in the public resume: {stale}'
 # Page images for the on-site resume preview, taken from the checked public copy.
 previews = target.parent / 'resume'

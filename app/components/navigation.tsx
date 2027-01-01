@@ -3,6 +3,7 @@ import { Menu, Moon, Sun, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { moreLinks, navLinks } from '../data';
 import { CommandPalette } from './command-palette';
+import { ConsoleGate } from './console-gate';
 import { Monogram } from './monogram';
 import { QuickProfile } from './quick-profile';
 import { followSystemTheme, toggleTheme } from './theme';
@@ -55,5 +56,6 @@ export function Navigation({ home = true }: { home?: boolean }) {
     </nav>
     <div id="mobile-navigation" className="mobile-nav" hidden={!open}>{[...navLinks, ...moreLinks].map(link)}</div>
     <QuickProfile />
+    <ConsoleGate />
   </header>;
 }
