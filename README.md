@@ -58,7 +58,9 @@ Paste the printed entry into the `photos` list in `app/content/photos.ts`, fill 
 
 **Research.** Add an entry to `research` in `app/data.ts`, with `tags`, `method`, `timeline` and `citation`.
 
-**A hackathon or award.** Add placings to `hackathons` and other awards to `achievements`. A certificate shared publicly on Google Drive can be previewed in place: give its `/view` link.
+**A hackathon or award.** Add placings to `hackathons` and other awards to `achievements`. For a certificate preview, export each page as WebP into `public/certificates`, blank out roll numbers and other personal numbers, and add it to `certificates` in `app/data.ts`.
+
+**Before publishing any achievement,** check that it is on the current resume or confirmed by the owner, and that the recipient is the owner. A certificate found on a computer is not enough.
 
 **Experience.** Add to `experience`, newest first. A new employer logo goes in `public/logos` and `app/components/organization-mark.tsx`.
 
@@ -71,12 +73,22 @@ Below the first screen, sections stay as server HTML and hydrate only when they 
 ## Interactive parts
 
 - Hero lens (`app/components/hero-lens.tsx`) and dated record (`app/components/record.tsx`) work with radio buttons and CSS only. Add a record entry only when its date is printed on a certificate or a published record.
+- The AlertLens playground runs the small TF-IDF and DBSCAN in `app/lib/correlate.ts` (tested in `tests/correlate.test.mjs`). It is not the production engine.
 - Lab demos (`app/components/demos`) run on invented data. Keep that label, and keep SafeVision to hard hats with Compliant and Unknown results.
 - Research pictures (`app/components/research-visual.tsx`) repeat what each published abstract states.
 
 ## Developer console
 
 Press the backtick key, choose it in the search palette, use the footer link or add `?view=console` to the address. It runs a fixed set of commands over the same data as the page.
+
+## Releasing
+
+Pushing to `main` deploys to production. Work on a branch first: Vercel builds a preview for it, and previews are marked not to be indexed.
+
+- [ ] `npm ci`, `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`, `npm audit`
+- [ ] Check the preview on a phone and in both themes
+- [ ] Read the diff of `public/` for personal information
+- [ ] Merge to `main`, then confirm the deployed commit on Vercel and load the live pages
 
 ## Checks
 
