@@ -68,10 +68,16 @@ export default function Home() {
     <main id="main">
       <section id="home" className="hero">
         <HeroGlow />
-        <div className="wrap hero-inner">
+        <div className="wrap cover">
+          <p className="availability"><span aria-hidden="true" /> Open to opportunities</p>
+          <h1>Bhavya <em>Chauhan</em></h1>
+          <figure className="portrait">
+            <div className="portrait-plate">
+              <Image src="/portrait/bhavya-chauhan-2026.jpg" width={567} height={616} alt="Bhavya Chauhan smiling, in a dark suit, white shirt and blue striped tie" priority sizes="(max-width: 800px) 280px, 330px" />
+            </div>
+            <figcaption><strong>Manipal University Jaipur</strong><span>Computer and Communication Engineering, class of 2027</span></figcaption>
+          </figure>
           <div className="hero-copy">
-            <p className="availability"><span aria-hidden="true" /> Open to opportunities</p>
-            <h1>Bhavya <em>Chauhan</em></h1>
             <p className="hero-role">Software Engineer <i aria-hidden="true">/</i> AI/ML Engineer <i aria-hidden="true">/</i> Researcher</p>
             <HeroLens />
             <div className="hero-actions">
@@ -85,17 +91,10 @@ export default function Home() {
               <a href="/Bhavya-Chauhan-Resume.pdf" download><Download size={17} aria-hidden="true" /> Resume PDF</a>
             </div>
           </div>
-          <figure className="portrait">
-            <div className="portrait-plate">
-              <Image src="/portrait/bhavya-chauhan.jpg" width={319} height={343} alt="Bhavya Chauhan smiling, in a dark suit and a blue striped tie against a yellow wall" priority sizes="(max-width: 900px) 260px, 340px" />
-              <p className="portrait-rail" aria-hidden="true">New Delhi and Jaipur, India</p>
-            </div>
-            <figcaption><strong>Manipal University Jaipur</strong><span>Computer and Communication Engineering, class of 2027</span></figcaption>
-          </figure>
+          <ul className="ledger" aria-label="Highlights">{highlights.map(item => <li key={item.label}>
+            <a href={`#${item.id}`}><strong>{item.value}</strong><b>{item.label}</b><span>{item.detail}</span></a>
+          </li>)}</ul>
         </div>
-        <ul className="wrap ledger" aria-label="Highlights">{highlights.map(item => <li key={item.label}>
-          <a href={`#${item.id}`}><strong>{item.value}</strong><b>{item.label}</b><span>{item.detail}</span></a>
-        </li>)}</ul>
         <a className="scroll-cue" href="#about"><ArrowDown size={15} aria-hidden="true" /> Scroll to my story</a>
       </section>
 
@@ -149,7 +148,7 @@ export default function Home() {
             <MonthStrip from={job.months[0]} to={job.months[1]} year={job.months[2]} />
             <ul className="bullets">{job.points.map(point => <li key={point}>{point}</li>)}</ul>
             <ul className="tags" aria-label="Technologies used">{job.tech.map(item => <li key={item}>{item}</li>)}</ul>
-            <CertificatePreview title={`${job.company} internship`} href={job.certificate} />
+            <CertificatePreview title={`${job.company} internship`} document={job.certificate} />
           </article>
         </li>)}</ol>
         <SectionPhotos categories={['Internships']} />
@@ -175,7 +174,7 @@ export default function Home() {
           <div className="podium-what"><h3>{item.title}</h3><p>{item.event}</p></div>
           <p className="podium-detail"><strong>{item.when}</strong>{item.detail}</p>
           <div className="podium-proof">
-            {item.certificate && <CertificatePreview title={item.title} href={item.certificate} />}
+            {item.certificate && <CertificatePreview title={item.title} document={item.certificate} />}
             {item.post && <a className="text-link" href={item.post} aria-label={`LinkedIn post: ${item.title}`} {...external}>LinkedIn post <ArrowUpRight size={14} aria-hidden="true" /></a>}
           </div>
         </li>)}</ol>
@@ -183,7 +182,7 @@ export default function Home() {
           <span className="award-key">{item.key}</span>
           <div><h3>{item.title}</h3><p>{item.detail}</p></div>
           {item.certificate
-            ? <CertificatePreview title={item.title} href={item.href} />
+            ? <CertificatePreview title={item.title} document={item.certificate} />
             : <a className="text-link" href={item.href} aria-label={`View proof: ${item.title}`} {...external}>View proof <ArrowUpRight size={14} aria-hidden="true" /></a>}
         </li>)}</ul>
         <SectionPhotos categories={['Hackathons', 'Awards']} />

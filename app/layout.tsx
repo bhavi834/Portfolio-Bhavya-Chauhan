@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   alternates: { canonical: '/' },
   openGraph: { title, description, type: 'website', locale: 'en_IN', url: '/', siteName: 'Bhavya Chauhan' },
   twitter: { card: 'summary_large_image', title, description },
-  robots: { index: true, follow: true },
+  robots: process.env.VERCEL_ENV === 'preview' ? { index: false, follow: false } : { index: true, follow: true },
 };
 
 const person = {
@@ -26,7 +26,7 @@ const person = {
   name: 'Bhavya Chauhan',
   url: siteOrigin,
   jobTitle: ['Software Engineer', 'AI/ML Engineer', 'Researcher'],
-  image: new URL('/portrait/bhavya-chauhan.jpg', siteOrigin).href,
+  image: new URL('/portrait/bhavya-chauhan-2026.jpg', siteOrigin).href,
   email: `mailto:${socials.email}`,
   alumniOf: { '@type': 'CollegeOrUniversity', name: 'Manipal University Jaipur' },
   sameAs: [socials.github, socials.linkedin],
