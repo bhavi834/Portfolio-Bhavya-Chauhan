@@ -10,7 +10,7 @@ import { setTheme, toggleTheme } from './theme';
 type Command = { group: string; label: string; keywords?: string; keys?: string; run: () => void };
 
 // After "g", one of these letters jumps to a section.
-const jumps: Record<string, string> = { p: 'projects', r: 'research', e: 'experience', c: 'contact' };
+const jumps: Record<string, string> = { e: 'experience', p: 'projects', r: 'research', c: 'contact' };
 const jumpKey = (id: string) => Object.keys(jumps).find(key => jumps[key] === id);
 // Single-key shortcuts can be switched off, since they can clash with assistive tools.
 const shortcutsOn = () => { try { return localStorage.getItem('shortcuts') !== 'off'; } catch { return true; } };
@@ -29,8 +29,9 @@ function step(by: number) {
 const commands: Command[] = [
   ...[...navLinks, ...moreLinks].map(link => ({ group: 'Go to', label: link.label, keys: jumpKey(link.id) && `g ${jumpKey(link.id)}`, run: () => goTo(link.id) })),
   ...projects.map(project => ({ group: 'Projects', label: project.name, keywords: `${project.kind} ${project.stack.map(skill => skill.name).join(' ')}`, run: () => goTo(`project-${project.id}`) })),
-  ...projects.map(project => ({ group: 'Demos', label: `Try the ${project.name} demo`, keywords: 'interactive sample', run: () => { goTo('lab'); request('demo', project.id); } })),
+  ...projects.map(project => ({ group: 'Demos', label: `Try the ${project.name} demo`, keywords: 'interactive sample', run: () => window.location.assign(`/projects/${project.id}#demo`) })),
   ...projects.map(project => ({ group: 'Case studies', label: `${project.name} case study`, keywords: project.kind, run: () => window.location.assign(`/projects/${project.id}`) })),
+  ...projects.flatMap(project => project.links.map(link => ({ group: 'Links', label: `${project.name}: ${link.label.toLowerCase()}`, keywords: link.href, run: () => open(link.href) }))),
   ...experience.map(job => ({ group: 'Experience', label: `${job.company}, ${job.role}`, keywords: `internship ${job.tech.join(' ')}`, run: () => goTo('experience') })),
   ...research.map(item => ({ group: 'Research', label: item.short, keywords: item.title, run: () => goTo(item.id) })),
   ...hackathons.map(item => ({ group: 'Achievements', label: item.title, keywords: `${item.event} hackathon prize`, run: () => goTo('achievements') })),

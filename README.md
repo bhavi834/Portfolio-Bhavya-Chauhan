@@ -31,7 +31,9 @@ Resend documentation: https://resend.com/docs/dashboard/domains/introduction and
 
 ## GitHub activity
 
-The activity section reads the public contribution calendar and repository list for `bhavi834` from GitHub on the server, without a token, and refreshes once a day. If GitHub is unreachable it shows a short notice. The repositories listed are chosen in `app/lib/github.ts`.
+The activity section reads the public contribution calendar, repository list and recent events for `bhavi834` from GitHub on the server, without a token, and refreshes once a day. If GitHub is unreachable it says so instead of showing numbers. Streaks are worked out in `app/lib/streaks.ts` from the calendar.
+
+Only repositories named in `app/lib/github.ts` are listed or mentioned in recent activity, so forks, course copies and employer work never appear by accident. Add a line there to show a new one, with a description taken from its README.
 
 ## Content and assets
 
@@ -54,7 +56,7 @@ python scripts/add-photo.py "C:/path/to/photo.jpg" hpe-final-2026
 
 Paste the printed entry into the `photos` list in `app/content/photos.ts`, fill in the title, caption, category, date, event and alt text, and change `permission` to `'approved'`. The section appears once one photo is approved. `featured: true` makes a photo large; `related` links it to a project or section.
 
-**A project.** Add its id to the `Project` type in `app/data.ts`, then add an entry to `projects`. The home page, case study page, sitemap and command palette pick it up. Add a `.spread.tone-<id>` layout in `app/globals.css`, and a demonstration in `app/components/lab.tsx` if it has one.
+**A project.** Add its id to the `Project` type in `app/data.ts`, then add an entry to `projects`. The home page, case study page, sitemap and command palette pick it up. Give it a `.tone-<id>` colour in `app/globals.css`, and add its demonstration to `app/components/project-demo.tsx`.
 
 **Research.** Add an entry to `research` in `app/data.ts`, with `tags`, `method`, `timeline` and `citation`.
 
@@ -68,13 +70,15 @@ Fonts are downloaded from Google Fonts at build time by `next/font` and then ser
 
 ## How sections load
 
-Below the first screen, sections stay as server HTML and hydrate only when they come near the screen or are touched (`app/components/defer.tsx`). Wrap a new interactive section in `<Suspense><Defer section="its-id">`. Change the URL with `jumpTo` in `app/components/jump.ts`, not `history.pushState`: a Next.js router update would empty sections that are still waiting.
+Below the first screen, the larger interactive sections stay as server HTML and hydrate only when they come near the screen or are touched (`app/components/defer.tsx`). Wrap a new interactive section in `<Suspense><Defer section="its-id">`. Change the URL with `jumpTo` in `app/components/jump.ts`, not `history.pushState`: a Next.js router update would empty sections that are still waiting.
 
 ## Interactive parts
 
 - Hero lens (`app/components/hero-lens.tsx`) and dated record (`app/components/record.tsx`) work with radio buttons and CSS only. Add a record entry only when its date is printed on a certificate or a published record.
+- Each project page has its demonstration at `/projects/<id>#demo`, loaded only when approached (`app/components/project-demo.tsx`).
+- The restaurant sandbox follows the rules in `app/lib/restaurant.ts` (tested in `tests/restaurant.test.mjs`). It is not the RESTOVYN product.
 - The AlertLens playground runs the small TF-IDF and DBSCAN in `app/lib/correlate.ts` (tested in `tests/correlate.test.mjs`). It is not the production engine.
-- Lab demos (`app/components/demos`) run on invented data. Keep that label, and keep SafeVision to hard hats with Compliant and Unknown results.
+- All demos (`app/components/demos`) run on invented data. Keep that label, and keep SafeVision to hard hats with Compliant and Unknown results.
 - Research pictures (`app/components/research-visual.tsx`) repeat what each published abstract states.
 
 ## Developer console

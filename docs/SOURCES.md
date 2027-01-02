@@ -16,7 +16,7 @@ Where the facts on the site come from. Checked on 2 January 2027.
 | Indo-Swiss Research Commit for Good 2026 | https://lnkd.in/p/gHyjPyjd |
 | HPE Synergy 2026, second place | Certificate linked from the achievements section |
 | AlertLens team code and demo | https://github.com/Aditya0105singh/HPE--HACKATHON-ALERT-CORRELATION-DEDUPLICATION and https://hpe-hackathon-alert-correlation-ded-eta.vercel.app/ |
-| RESTOVYN public site | https://restovyn.com/ |
+| RESTOVYN public site | https://restovyn.com/. The preview image is a crop of its public home page and the mark is the site's own logo file. The list of what the product offers is what that site says |
 | GitHub activity and repositories | https://github.com/bhavi834, read on the server without a token |
 
 ## Not used

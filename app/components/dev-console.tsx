@@ -3,13 +3,13 @@ import { X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { achievements, education, experience, hackathons, leadership, moreLinks, navLinks, projects, research, skillGroups, socials } from '../data';
 import { jumpTo } from './jump';
-import { request } from './requests';
 import { setTheme, toggleTheme } from './theme';
 
 type Line = { text: string; typed?: boolean };
 const sections = [...navLinks, ...moreLinks].map(link => link.id);
 const help = [
   'about                 who this is',
+  'experience            internships',
   'projects              list the projects',
   'open <project>        open a case study',
   'demo <project>        run a demonstration',
@@ -18,7 +18,6 @@ const help = [
   'education             where I studied',
   'leadership            current roles',
   'github                profile link',
-  'experience            internships',
   'research              patent application and paper',
   'cat <project>         summary, result and stack',
   'lens <name>           engineer, researcher or builder',
@@ -54,11 +53,11 @@ export default function DevConsole({ asked }: { asked: number }) {
       case 'help': return help;
       case 'about': case 'whoami': return ['Bhavya Chauhan. Software Engineer, AI/ML Engineer and Researcher.', 'Computer and Communication Engineering, Manipal University Jaipur, 2023 to 2027.'];
       case 'projects': case 'ls': return projects.map(item => `${item.id.padEnd(12)}${item.kind}`);
-      case 'cat': return project ? [project.summary, ...project.result, `Stack: ${project.stack.map(skill => skill.name).join(', ')}`] : [choose];
+      case 'cat': return project ? [project.summary, ...project.result, ...project.links.map(link => `${link.label}: ${link.href}`), `Stack: ${project.stack.map(skill => skill.name).join(', ')}`] : [choose];
       case 'history': return history.current.slice(0, -1).map((item, index) => `${String(index + 1).padStart(3)}  ${item}`);
       case 'lens': { const radio = document.getElementById(`lens-${arg}`); if (!radio) return ['Use lens engineer, lens researcher or lens builder, on the front page.']; go('home'); radio.click(); return []; }
       case 'open': if (!project) return [choose]; window.location.assign(`/projects/${project.id}`); return [`Opening ${project.name}.`];
-      case 'demo': if (!project) return [choose]; go('lab'); request('demo', project.id); return [`Running the ${project.name} demonstration.`];
+      case 'demo': if (!project) return [choose]; window.location.assign(`/projects/${project.id}#demo`); return [`Opening the ${project.name} demonstration.`];
       case 'skills': {
         const found = skillGroups.map(group => ({ title: group.title, names: group.skills.map(skill => skill.name).filter(skill => skill.toLowerCase().includes(arg)) })).filter(group => group.names.length);
         return found.length ? found.map(group => `${group.title}: ${group.names.join(', ')}`) : [`No skill matches "${arg}".`];
@@ -114,7 +113,7 @@ export default function DevConsole({ asked }: { asked: number }) {
     <div className="console-body">
       <div className="console-bar"><p>Developer console</p><button type="button" className="icon-button" aria-label="Close console" onClick={close}><X size={16} /></button></div>
       <div className="console-log" ref={log} role="log" tabIndex={0} aria-label="Console output">{lines.map((line, index) => <p key={index} data-typed={line.typed || undefined}>{line.text}</p>)}</div>
-      <div className="console-suggest" role="group" aria-label="Suggested commands">{['help', 'projects', 'research', 'achievements', 'education', 'contact', 'theme', 'clear'].map(name => <button key={name} type="button" onClick={() => execute(name)}>{name}</button>)}</div>
+      <div className="console-suggest" role="group" aria-label="Suggested commands">{['help', 'experience', 'projects', 'research', 'achievements', 'education', 'contact', 'theme', 'clear'].map(name => <button key={name} type="button" onClick={() => execute(name)}>{name}</button>)}</div>
       <form onSubmit={submit}><span aria-hidden="true">&gt;</span><input autoFocus value={value} onChange={event => setValue(event.target.value)} onKeyDown={recall} aria-label="Command" placeholder="help" autoCapitalize="off" autoComplete="off" spellCheck={false} /></form>
     </div>
   </dialog>;

@@ -1,8 +1,8 @@
 /**
- * Command palette requests for a section, such as "show this demo".
+ * Command palette requests for a section, such as "pick this skill".
  * Sections hydrate one at a time, so a request is kept until its component is ready to take it.
  */
-type Kind = 'demo' | 'skill';
+type Kind = 'skill';
 const pending: Partial<Record<Kind, string>> = {};
 
 export function request(kind: Kind, value: string) {

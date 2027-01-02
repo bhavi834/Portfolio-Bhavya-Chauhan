@@ -3,6 +3,7 @@ import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { ArchitectureDiagram } from '../../components/architecture-diagram';
+import { ProjectDemo } from '../../components/project-demo';
 import { Footer } from '../../components/footer';
 import { Navigation } from '../../components/navigation';
 import { CertificatePreview } from '../../components/certificate-preview';
@@ -40,7 +41,8 @@ export default async function ProjectPage({ params }: Props) {
         <h1>{project.logo && <span className="project-logo"><Image src={project.logo} width={34} height={34} alt="" /></span>}{project.name}</h1>
         <p className="case-lead">{project.summary}</p>
         <div className="project-links"><ProjectLinks project={project} />
-          <a className="button secondary small" href={`/?demo=${project.id}#lab`}>Try the demonstration</a></div>
+          <a className="button secondary small" href="#demo">Try the demonstration</a>
+          <a className="button secondary small" href="#architecture">Architecture</a></div>
       </header>
 
       {project.shots.length > 0 && <div className="wrap case-visual"><ProjectGallery name={project.name} shots={project.shots} /></div>}
@@ -54,7 +56,9 @@ export default async function ProjectPage({ params }: Props) {
           <ul className="bullets">{project.result.map(line => <li key={line}>{line}</li>)}</ul>
           {award?.certificate && <CertificatePreview title={award.title} document={award.certificate} />}
         </section>
-        <section className="case-wide"><h2>Architecture</h2><ArchitectureDiagram name={project.name} stages={project.architecture} /></section>
+        {project.offers && <section className="case-wide"><h2>What the product offers</h2><ul className="chips">{project.offers.map(item => <li key={item} className="chip">{item}</li>)}</ul><p className="project-role">As described on the public site. My own part is listed under My contribution.</p></section>}
+        <section className="case-wide" id="demo"><h2>Try it</h2><ProjectDemo id={project.id} /></section>
+        <section className="case-wide" id="architecture"><h2>Architecture</h2><ArchitectureDiagram name={project.name} stages={project.architecture} /></section>
         <section className="case-wide"><h2>Engineering decisions</h2><ul className="decisions">{project.study.decisions.map(item => <li key={item.title}><strong>{item.title}</strong><p>{item.detail}</p></li>)}</ul></section>
         <section><h2>Known limitations</h2><ul className="bullets">{project.study.limits.map(line => <li key={line}>{line}</li>)}</ul></section>
         <section><h2>Technology</h2><ul className="chips">{project.stack.map(skill => <SkillChip key={skill.name} skill={skill} />)}</ul></section>
