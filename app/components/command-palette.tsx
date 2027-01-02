@@ -1,7 +1,8 @@
 'use client';
 import { Search } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { experience, moreLinks, navLinks, projects, research, skillGroups, socials } from '../data';
+import { achievements, education, experience, hackathons, leadership, moreLinks, navLinks, projects, research, skillGroups, socials } from '../data';
+import { approvedPhotos } from '../content/photos';
 import { jumpTo as goTo } from './jump';
 import { request } from './requests';
 import { setTheme, toggleTheme } from './theme';
@@ -32,6 +33,11 @@ const commands: Command[] = [
   ...projects.map(project => ({ group: 'Case studies', label: `${project.name} case study`, keywords: project.kind, run: () => window.location.assign(`/projects/${project.id}`) })),
   ...experience.map(job => ({ group: 'Experience', label: `${job.company}, ${job.role}`, keywords: `internship ${job.tech.join(' ')}`, run: () => goTo('experience') })),
   ...research.map(item => ({ group: 'Research', label: item.short, keywords: item.title, run: () => goTo(item.id) })),
+  ...hackathons.map(item => ({ group: 'Achievements', label: item.title, keywords: `${item.event} hackathon prize`, run: () => goTo('achievements') })),
+  ...achievements.map(item => ({ group: 'Achievements', label: item.title, keywords: 'award certification', run: () => goTo('achievements') })),
+  ...education.map(item => ({ group: 'Education', label: item.school, keywords: item.course, run: () => goTo('education') })),
+  ...leadership.map(item => ({ group: 'Leadership', label: item.role, keywords: item.place, run: () => goTo('leadership') })),
+  ...approvedPhotos.map(photo => ({ group: 'Photographs', label: photo.title, keywords: `${photo.event} ${photo.category}`, run: () => goTo('journey') })),
   ...skillGroups.flatMap(group => group.skills).map(skill => ({ group: 'Skills', label: skill.name, run: () => { goTo('stack'); request('skill', skill.name); } })),
   { group: 'Actions', label: 'Quick profile', keywords: 'recruiter summary hire', run: () => window.dispatchEvent(new Event('portfolio:quick')) },
   ...['engineer', 'researcher', 'builder'].map(lens => ({ group: 'Lens', label: `Read as ${lens}`, keywords: 'hero identity view', run: () => { goTo('home'); document.getElementById(`lens-${lens}`)?.click(); } })),
