@@ -38,6 +38,22 @@ WORDING = {
 }
 
 
+# Shared Drive files that show the university roll number -> the redacted copy on the site.
+REDACTED = {
+    '1J6aZ5dNmpQXTzsaCyLzWvk7z33Y6Qhp-': 'https://portfolio-bhavya-chauhan.vercel.app/certificates/student-excellence-1.webp',
+    '1PSjVWhJc7LPyEGNgHVZ6IM7j4KETIRY5': 'https://portfolio-bhavya-chauhan.vercel.app/certificates/ongc-internship.webp',
+}
+
+
+def relink_redacted(page):
+    for link in page.get_links():
+        uri = link.get('uri') or ''
+        for key, safe in REDACTED.items():
+            if key in uri:
+                link['uri'] = safe
+                page.update_link(link)
+
+
 def reword(page):
     """Replace whole text runs in place, in Noto Sans, which matches the original Open Sans."""
     changes = []
@@ -85,6 +101,10 @@ source = Path(sys.argv[1])
 target = root / 'public' / 'Bhavya-Chauhan-Resume.pdf'
 doc = pymupdf.open(source)
 
+# Done first, while the original link records are still intact.
+for page in doc:
+    relink_redacted(page)
+
 for page in doc:
     areas = []
     for match in set(PHONE.findall(page.get_text())):
@@ -125,6 +145,7 @@ assert not any(is_private_repo(link.get('uri') or '') for page in check for link
 assert set(re.findall(r'github\.com/[\w.-]+/[\w.-]+', text)) == set(), 'A repository address is written out in the resume.'
 for stale in ('Grid Apps', 'safety vest', 'violation alerts', 'Next.js,HTML', 'PPE Detection', 'ACHIVEMENTS'):
     assert stale not in text, f'Outdated wording is still in the public resume: {stale}'
+assert not any(key in (link.get('uri') or '') for page in check for link in page.get_links() for key in REDACTED)
 # Page images for the on-site resume preview, taken from the checked public copy.
 previews = target.parent / 'resume'
 previews.mkdir(exist_ok=True)

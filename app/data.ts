@@ -272,6 +272,15 @@ export type DocumentPages = { name: string; file?: string; pages: { src: string;
 
 export const resume: DocumentPages = { name: 'resume', file: '/Bhavya-Chauhan-Resume.pdf', pages: [{ src: '/resume/page-1.webp', width: 993, height: 1404 }] };
 
+/** Local copies of the certificates, with the university roll number blanked out. */
+const scan = (file: string, upright = false) => ({ src: `/certificates/${file}.webp`, width: upright ? 708 : 1000, height: upright ? 1000 : 707 });
+const certificates = {
+  grids: { name: 'internship certificate', pages: [scan('grids-apps-internship', true)] },
+  ongc: { name: 'internship certificate', pages: [scan('ongc-internship', true)] },
+  hpe: { name: 'certificate of achievement', pages: [scan('hpe-synergy-2026')] },
+  excellence: { name: 'excellence certificates, 2025', pages: [scan('student-excellence-1'), scan('student-excellence-2')] },
+} satisfies Record<string, DocumentPages>;
+
 export type ResearchItem = {
   id: string;
   short: string;
@@ -363,7 +372,7 @@ export const experience = [
       'Optimized API integrations, frontend rendering and state management to improve performance.',
       'Worked with development teams on debugging, feature enhancements and end-to-end integration.',
     ],
-    certificate: 'https://drive.google.com/file/d/1lmkOPfaXylncvaQiZQBTL9Okwph4rscZ/view?usp=sharing',
+    certificate: certificates.grids,
   },
   {
     organization: 'ongc' as const,
@@ -378,7 +387,7 @@ export const experience = [
       'Built data entry screens with validations, database operations and transaction management for EMD tracking, vendor management and tender processing.',
       'Created ALV reports and Adobe PDF forms to improve reporting visibility.',
     ],
-    certificate: 'https://drive.google.com/file/d/1PSjVWhJc7LPyEGNgHVZ6IM7j4KETIRY5/view?usp=sharing',
+    certificate: certificates.ongc,
   },
 ];
 
@@ -396,13 +405,13 @@ export const skillGroups: { title: string; skills: Skill[] }[] = [
 ];
 
 /** Every placing is backed by a certificate or a published post. Dates appear only where one is printed. */
-export const hackathons: { place: string; title: string; event: string; when: string; detail: string; certificate?: string; post?: string }[] = [
+export const hackathons: { place: string; title: string; event: string; when: string; detail: string; certificate?: DocumentPages; post?: string }[] = [
   { place: '1st', title: 'Research Commit for Good', event: 'Indo-Swiss hackathon', when: '2026', detail: 'Won first place and a ₹15,000 prize.', post: 'https://lnkd.in/p/gHyjPyjd' },
-  { place: '2nd', title: 'HPE Synergy 2026 Hackathon', event: 'Innovation and Career Summit at Manipal University Jaipur, with HPE', when: '30 and 31 July 2026', detail: 'Placed second with Team SpaceX, winning a ₹30,000 cash prize.', certificate: 'https://drive.google.com/file/d/13pECgXVZq-zTrOqCvgGL-jzXDc5oCwFz/view?usp=sharing' },
+  { place: '2nd', title: 'HPE Synergy 2026 Hackathon', event: 'Innovation and Career Summit at Manipal University Jaipur, with HPE', when: '30 and 31 July 2026', detail: 'Placed second with Team SpaceX, winning a ₹30,000 cash prize.', certificate: certificates.hpe },
 ];
 
-export const achievements: { key: string; title: string; detail: string; href: string; certificate?: boolean }[] = [
-  { key: '3×', title: 'Student Excellence Award', detail: 'Recognized in 2024, 2025 and 2026 for academics and contributions.', href: 'https://drive.google.com/file/d/1J6aZ5dNmpQXTzsaCyLzWvk7z33Y6Qhp-/view', certificate: true },
+export const achievements: { key: string; title: string; detail: string; href?: string; certificate?: DocumentPages }[] = [
+  { key: '3×', title: 'Student Excellence Award', detail: 'Recognized in 2024, 2025 and 2026 for academics and contributions.', certificate: certificates.excellence },
   { key: 'Cisco', title: 'Cisco Networking Academy, 2026', detail: 'Course certifications.', href: 'https://drive.google.com/drive/folders/1WZOMS2wTKLY9vayt6_W95bUfm9iZeEh2' },
   { key: 'Courses', title: 'Professional courses', detail: 'Certifications across Coursera, IBM, Microsoft and other platforms.', href: 'https://drive.google.com/drive/folders/189JBIMmpF610cYbrOPdIbzodfQOVA86T?usp=sharing' },
 ];

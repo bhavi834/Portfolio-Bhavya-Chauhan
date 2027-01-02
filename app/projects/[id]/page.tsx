@@ -52,7 +52,7 @@ export default async function ProjectPage({ params }: Props) {
         <section><h2>Results</h2>
           {project.figures.length > 0 && <dl className="figures">{project.figures.map(figure => <div key={figure.label}><dt>{figure.label}</dt><dd>{figure.value}</dd></div>)}</dl>}
           <ul className="bullets">{project.result.map(line => <li key={line}>{line}</li>)}</ul>
-          {award?.certificate && <CertificatePreview title={award.title} href={award.certificate} />}
+          {award?.certificate && <CertificatePreview title={award.title} document={award.certificate} />}
         </section>
         <section className="case-wide"><h2>Architecture</h2><ArchitectureDiagram name={project.name} stages={project.architecture} /></section>
         <section className="case-wide"><h2>Engineering decisions</h2><ul className="decisions">{project.study.decisions.map(item => <li key={item.title}><strong>{item.title}</strong><p>{item.detail}</p></li>)}</ul></section>
