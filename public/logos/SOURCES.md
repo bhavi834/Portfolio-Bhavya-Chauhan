@@ -28,4 +28,4 @@ Built by scripts/create-research-files.py. The patent PDF is the Patent Office J
 
 ## Portrait (public/portrait)
 
-`bhavya-chauhan.jpg` is the passport photo supplied by Bhavya Chauhan, saved without metadata and otherwise unedited.
+`bhavya-chauhan-2026.jpg` is a photograph supplied by Bhavya Chauhan, re-encoded without metadata and otherwise unedited.

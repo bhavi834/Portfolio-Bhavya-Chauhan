@@ -4,7 +4,8 @@ import { doi, research, socials } from './data';
 import { siteOrigin } from './lib/site';
 import './globals.css';
 
-const body = Instrument_Sans({ subsets: ['latin'], variable: '--font-body' });
+// Body text never swaps in late: a late swap would rewrap the first screen and move everything under it.
+const body = Instrument_Sans({ subsets: ['latin'], variable: '--font-body', display: 'optional' });
 const heading = Instrument_Serif({ subsets: ['latin'], weight: '400', style: ['normal', 'italic'], variable: '--font-heading' });
 const title = 'Bhavya Chauhan | Software Engineer, AI/ML Engineer and Researcher';
 const description = 'Bhavya Chauhan, software engineer, AI/ML engineer and researcher. Projects, a published patent application, an IEEE conference paper and internships at Grids Apps LLC and ONGC.';
@@ -17,7 +18,7 @@ export const metadata: Metadata = {
   alternates: { canonical: '/' },
   openGraph: { title, description, type: 'website', locale: 'en_IN', url: '/', siteName: 'Bhavya Chauhan' },
   twitter: { card: 'summary_large_image', title, description },
-  robots: { index: true, follow: true },
+  robots: process.env.VERCEL_ENV === 'preview' ? { index: false, follow: false } : { index: true, follow: true },
 };
 
 const person = {
@@ -26,7 +27,7 @@ const person = {
   name: 'Bhavya Chauhan',
   url: siteOrigin,
   jobTitle: ['Software Engineer', 'AI/ML Engineer', 'Researcher'],
-  image: new URL('/portrait/bhavya-chauhan.jpg', siteOrigin).href,
+  image: new URL('/portrait/bhavya-chauhan-2026.jpg', siteOrigin).href,
   email: `mailto:${socials.email}`,
   alumniOf: { '@type': 'CollegeOrUniversity', name: 'Manipal University Jaipur' },
   sameAs: [socials.github, socials.linkedin],

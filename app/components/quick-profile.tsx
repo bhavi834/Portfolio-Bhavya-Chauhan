@@ -2,7 +2,7 @@
 import { X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { CopyButton } from './copy-button';
-import { experience, projects, research, socials } from '../data';
+import { achievements, education, experience, hackathons, projects, research, socials } from '../data';
 
 const strengths = [
   { area: 'Full stack', tools: 'React, Next.js, Node.js, Flask, FastAPI, Laravel' },
@@ -48,6 +48,8 @@ export function QuickProfile() {
         <a className="button secondary" href={socials.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
         <a className="button secondary" href={socials.github} target="_blank" rel="noopener noreferrer">GitHub</a>
       </div>
+      <h3>Work experience</h3>
+      <ul>{experience.map(job => <li key={job.company}><strong>{job.role}, {job.company}</strong><span>{job.dates}</span></li>)}</ul>
       <h3>Hiring for</h3>
       <div className="filters small" role="group" aria-label="Role you are hiring for">{roles.map(item => <button key={item.id} type="button" aria-pressed={role === item} onClick={() => setRole(item)}>{item.label}</button>)}</div>
       <ul className="quick-proof">{role.proof.map(line => <li key={line}>{line}</li>)}</ul>
@@ -57,10 +59,12 @@ export function QuickProfile() {
       </div>
       <h3>Core strengths</h3>
       <dl>{strengths.filter(item => role.areas.includes(item.area)).map(item => <div key={item.area}><dt>{item.area}</dt><dd>{item.tools}</dd></div>)}</dl>
-      <h3>Experience</h3>
-      <ul>{experience.map(job => <li key={job.company}><strong>{job.role}, {job.company}</strong><span>{job.dates}</span></li>)}</ul>
       <h3>Featured projects</h3>
       <ul>{featured.map(project => <li key={project.id}><a href={`/projects/${project.id}`}><strong>{project.name}</strong></a><span>{project.summary}</span></li>)}</ul>
+      <h3>Achievements</h3>
+      <ul>{hackathons.map(item => <li key={item.title}><strong>{item.place}, {item.title}</strong><span>{item.detail}</span></li>)}{achievements.map(item => <li key={item.title}><strong>{item.key} {item.title}</strong><span>{item.detail}</span></li>)}</ul>
+      <h3>Education</h3>
+      <ul><li><strong>{education[0].school}</strong><span>{education[0].course}, {education[0].years}, {education[0].score}</span></li></ul>
       <h3>Research</h3>
       <ul>{research.map(item => <li key={item.id}><a href={`/#${item.id}`} onClick={close}><strong>{item.status}</strong></a><span>{item.title}</span></li>)}</ul>
     </div>}

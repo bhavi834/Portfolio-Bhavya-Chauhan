@@ -2,6 +2,10 @@
 const config = {
   outputFileTracingRoot: process.cwd(),
   poweredByHeader: false,
+  // Demonstrations used to live on the home page, so links shared then still arrive.
+  async redirects() {
+    return [{ source: '/', has: [{ type: 'query', key: 'demo', value: '(?<demo>alertlens|safevision|restovyn)' }], destination: '/projects/:demo#demo', permanent: true }];
+  },
   async headers() {
     return [{ source: '/:path*', headers: [
       { key: 'Content-Security-Policy', value: "base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'" },

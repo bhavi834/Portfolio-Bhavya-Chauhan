@@ -1,6 +1,8 @@
 'use client';
+import { ArrowUpRight } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { Repository } from '../lib/github';
+import type { Activity, Repository } from '../lib/github';
+import { streaks } from '../lib/streaks';
 
 type ContributionDay = { date: string; level: number; count: number };
 
@@ -9,31 +11,46 @@ const month = new Intl.DateTimeFormat('en-GB', { month: 'short', year: 'numeric'
 const describe = (day: ContributionDay) => `${day.count} ${day.count === 1 ? 'contribution' : 'contributions'} on ${format.format(new Date(day.date))}`;
 const ranges = [{ days: 0, label: 'Past year', words: 'in the past year' }, { days: 182, label: '6 months', words: 'in six months' }, { days: 91, label: '3 months', words: 'in three months' }];
 
-type Props = { start: string; counts: number[]; levels: string; repos: Repository[]; mix: { name: string; count: number }[] };
+type Props = { start: string; counts: number[]; levels: string; total: number | null; repos: Repository[]; recent: Activity[] };
 
-export function GithubExplorer({ start, counts, levels, repos, mix }: Props) {
+export function GithubExplorer({ start, counts, levels, total: publicRepos, repos, recent }: Props) {
   const days = useMemo(() => counts.map((count, index) => ({ date: new Date(Date.parse(start) + index * 86_400_000).toISOString().slice(0, 10), level: Number(levels[index]), count })), [start, counts, levels]);
   const [range, setRange] = useState(ranges[0]);
   const [language, setLanguage] = useState('All');
+  const [query, setQuery] = useState('');
+  const [order, setOrder] = useState('picked');
+  const [all, setAll] = useState(false);
+  // Phones start with fewer cards, to keep the page short.
+  const [shownAtFirst, setShownAtFirst] = useState(6);
+  useEffect(() => { if (window.matchMedia('(max-width: 640px)').matches) setShownAtFirst(4); }, []);
   const [tip, setTip] = useState<{ index: number; x: number; y: number } | null>(null);
   const box = useRef<HTMLDivElement>(null);
   const shown = useMemo(() => range.days ? days.slice(-range.days) : days, [days, range]);
   const total = shown.reduce((sum, day) => sum + day.count, 0);
   const active = shown.filter(day => day.count > 0).length;
   const languages = ['All', ...new Set(repos.flatMap(repo => repo.language ? [repo.language] : []))];
-  const listed = repos.filter(repo => language === 'All' || repo.language === language);
+  const words = query.trim().toLowerCase();
+  const matching = repos.filter(repo => (language === 'All' || repo.language === language) && `${repo.title} ${repo.about} ${repo.language ?? ''} ${repo.kind}`.toLowerCase().includes(words));
+  if (order === 'updated') matching.sort((a, b) => b.updated.localeCompare(a.updated));
+  if (order === 'stars') matching.sort((a, b) => b.stars - a.stars);
+  const listed = all || words || language !== 'All' ? matching : matching.slice(0, shownAtFirst);
+  const runs = streaks(shown.map(day => day.count));
+  const starred = repos.some(repo => repo.stars > 0);
   // The first column starts on Sunday, so later first days are padded.
   const offset = shown.length ? new Date(shown[0].date).getUTCDay() : 0;
   // A year is 365 squares. Writing them as markup means React has one node to hydrate, not hundreds.
   const cells = useMemo(() => ({ __html: '<span></span>'.repeat(offset) + shown.map((day, index) => `<span data-level="${day.level}" data-index="${index}"></span>`).join('') }), [shown, offset]);
-  const streak = shown.reduce((run, day) => { const now = day.count > 0 ? run.now + 1 : 0; return { now, best: Math.max(run.best, now) }; }, { now: 0, best: 0 }).best;
-
-  const months = [...shown.reduce((map, day) => map.set(day.date.slice(0, 7), (map.get(day.date.slice(0, 7)) ?? 0) + day.count), new Map<string, number>())];
-  const peak = Math.max(1, ...months.map(([, sum]) => sum));
-  const week = shown.reduce((sums, day) => { sums[new Date(day.date).getUTCDay()] += day.count; return sums; }, [0, 0, 0, 0, 0, 0, 0]);
-  const weekPeak = Math.max(1, ...week);
-  const mixed = mix.reduce((sum, item) => sum + item.count, 0);
-
+  // One label where each month begins, placed over its first week.
+  const months = useMemo(() => {
+    const found: { week: number; name: string }[] = [];
+    shown.forEach((day, index) => {
+      const name = new Intl.DateTimeFormat('en-GB', { month: 'short', timeZone: 'UTC' }).format(new Date(day.date));
+      const week = Math.floor((index + offset) / 7);
+      if (found.at(-1)?.name !== name) found.push({ week, name });
+    });
+    // A month that only just starts the calendar would collide with the next label.
+    return found.filter((item, index) => !found[index + 1] || found[index + 1].week - item.week >= 3);
+  }, [shown, offset]);
   useEffect(() => {
     if (!tip) return;
     const cell = box.current?.querySelector(`[data-index="${tip.index}"]`);
@@ -64,40 +81,46 @@ export function GithubExplorer({ start, counts, levels, repos, mix }: Props) {
       <div className="filters small" role="group" aria-label="Contribution period">{ranges.map(item => <button key={item.label} type="button" aria-pressed={range === item} onClick={() => { setRange(item); setTip(null); }}>{item.label}</button>)}</div>
       <dl className="github-figures">
         <div><dt>contributions {range.words}</dt><dd>{total.toLocaleString('en-IN')}</dd></div>
-        <div><dt>days with a contribution</dt><dd>{active}</dd></div>
-        <div><dt>most in one day</dt><dd>{Math.max(0, ...shown.map(day => day.count))}</dd></div>
-        <div><dt>days in the longest streak</dt><dd>{streak}</dd></div>
+        <div><dt>day current streak</dt><dd>{runs.current}</dd></div>
+        <div><dt>day longest streak</dt><dd>{runs.longest}</dd></div>
+        <div><dt>public repositories</dt><dd>{publicRepos ?? 'Unavailable'}</dd></div>
       </dl>
       <div className="calendar" ref={box}>
         <div className="calendar-scroll" tabIndex={0} role="group" aria-label={`Contribution calendar: ${total} contributions on ${active} days ${range.words}. Use the arrow keys to read single days.`} onKeyDown={keys} onBlur={() => setTip(null)}>
-          <div className="calendar-grid" onPointerOver={hover} onClick={hover} onPointerLeave={() => setTip(null)} dangerouslySetInnerHTML={cells} />
+          <div className="calendar-sheet">
+            <div className="calendar-months" aria-hidden="true">{months.map(item => <span key={`${item.name}-${item.week}`} style={{ gridColumn: item.week + 1 }}>{item.name}</span>)}</div>
+            <div className="calendar-grid" onPointerOver={hover} onClick={hover} onPointerLeave={() => setTip(null)} dangerouslySetInnerHTML={cells} />
+          </div>
         </div>
         {tip && shown[tip.index] && <p className="calendar-tip" style={{ left: tip.x, top: tip.y }} aria-hidden="true">{describe(shown[tip.index])}</p>}
+        <p className="calendar-legend" aria-hidden="true">Less <i data-level="0" /><i data-level="1" /><i data-level="2" /><i data-level="3" /><i data-level="4" /> More</p>
         <p className="calendar-readout" role="status">{tip && shown[tip.index] ? describe(shown[tip.index]) : 'Hover, tap or use the arrow keys to read a day.'}</p>
       </div>
-      <h4 className="github-sub">By month</h4>
-      <ol className="month-bars">{months.map(([key, sum]) => {
-        const name = month.format(new Date(`${key}-01`));
-        return <li key={key} title={`${sum} contributions in ${name}`}><span style={{ height: `${Math.max(sum / peak * 100, sum ? 4 : 0)}%` }} /><small aria-hidden="true">{name.slice(0, 1)}</small><em className="sr-only">{name}: {sum}</em></li>;
-      })}</ol>
-      <h4 className="github-sub">By day of the week</h4>
-      <ol className="week-bars">{week.map((sum, index) => <li key={index}><small>{['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][index]}</small><span style={{ width: `${sum / weekPeak * 100}%` }} /><b>{sum}</b></li>)}</ol>
     </> : <p className="github-empty">The activity calendar is unavailable right now. You can see it on the GitHub profile.</p>}
 
-    {mixed > 0 && <>
-      <h4 className="github-sub">Main language of {mixed} public repositories, forks left out</h4>
-      <div className="language-bar" aria-hidden="true">{mix.map((item, index) => <span key={item.name} data-rank={Math.min(index, 4)} style={{ flexGrow: item.count }} />)}</div>
-      <ul className="language-key">{mix.map((item, index) => <li key={item.name}><span data-rank={Math.min(index, 4)} />{item.name} <b>{item.count}</b></li>)}</ul>
-    </>}
-
-    {repos.length > 0 && <>
-      {languages.length > 2 && <div className="filters small" role="group" aria-label="Filter repositories by language">{languages.map(item => <button key={item} type="button" aria-pressed={language === item} onClick={() => setLanguage(item)}>{item}</button>)}</div>}
-      <ul className="repo-list" aria-label="Selected public repositories">{listed.map(repo => <li key={repo.name}>
-        <a href={repo.url} target="_blank" rel="noopener noreferrer">
-          <strong>{repo.name.split('--')[0].replace(/-+$/, '').replace(/-/g, ' ')}</strong>
-          <span>{repo.language ? `${repo.language}, ` : ''}updated {month.format(new Date(repo.updated))}{repo.stars > 0 ? `, ${repo.stars} ${repo.stars === 1 ? 'star' : 'stars'}` : ''}</span>
-        </a>
+    {repos.length > 0 ? <>
+      <div className="repo-controls">
+        <input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Search repositories" aria-label="Search repositories" />
+        <select value={language} onChange={event => setLanguage(event.target.value)} aria-label="Filter repositories by language">{languages.map(item => <option key={item} value={item}>{item === 'All' ? 'All languages' : item}</option>)}</select>
+        <select value={order} onChange={event => setOrder(event.target.value)} aria-label="Sort repositories">
+          <option value="picked">Most relevant</option><option value="updated">Recently updated</option>{starred && <option value="stars">Most stars</option>}
+        </select>
+      </div>
+      <ul className="repo-list" aria-label="Selected public repositories">{listed.map(repo => <li key={repo.url}>
+        <p className="repo-kind">{repo.kind}</p>
+        <h4>{repo.title}</h4>
+        <p className="repo-about">{repo.about}</p>
+        <p className="repo-meta"><span>{repo.language ?? 'Notes'}</span><span>Updated {month.format(new Date(repo.updated))}</span>{repo.stars > 0 && <span>{repo.stars} {repo.stars === 1 ? 'star' : 'stars'}</span>}{repo.forks > 0 && <span>{repo.forks} {repo.forks === 1 ? 'fork' : 'forks'}</span>}</p>
+        <a className="text-link" href={repo.url} target="_blank" rel="noopener noreferrer" aria-label={`View repository: ${repo.title}`}>View repository <ArrowUpRight size={14} aria-hidden="true" /></a>
       </li>)}</ul>
+      <p className="sr-only" role="status">{listed.length} repositories shown</p>
+      {listed.length === 0 && <p className="github-empty">No repository matches that search.</p>}
+      {!words && language === 'All' && matching.length > shownAtFirst && <button type="button" className="button secondary small" aria-expanded={all} onClick={() => setAll(!all)}>{all ? 'Show fewer' : `Show all ${matching.length}`}</button>}
+    </> : <p className="github-empty">The repository list is unavailable right now.</p>}
+
+    {recent.length > 0 && <>
+      <h4 className="github-sub">Recent public activity</h4>
+      <ul className="recent">{recent.map(item => <li key={item.title}><span>{format.format(new Date(item.date))}</span> {item.what} <a href={item.url} target="_blank" rel="noopener noreferrer">{item.title}</a></li>)}</ul>
     </>}
   </>;
 }

@@ -2,53 +2,80 @@
 import { useState } from 'react';
 
 type Hat = 'head' | 'hand' | 'none';
-/** `confidence` stands for a detector score, `gap` for the distance from hat to head in head widths. */
-type Person = { hat: Hat; confidence: number; gap: number };
-const p = (hat: Hat, confidence = 92, gap = 0.1): Person => ({ hat, confidence, gap: hat === 'hand' ? 2.4 : gap });
+/** `score` stands for a detector score, `gap` for the distance from hat to head in head widths. */
+type Person = { hat: Hat; score: number; gap: number };
+const p = (hat: Hat, score = 92, gap = 0.1): Person => ({ hat, score, gap: hat === 'hand' ? 2.4 : gap });
 
 const scenes = [
-  { id: 'three', label: 'Three workers', people: [p('head'), p('hand', 88), p('none')] },
-  { id: 'light', label: 'Poor light', people: [p('head', 81), p('head', 46), p('head', 33, 0.3)] },
-  { id: 'angle', label: 'Awkward angle', people: [p('head', 90, 0.2), p('head', 84, 0.7), p('head', 77, 1.1), p('none')] },
+  { id: 'three', label: 'Three workers', dim: false, people: [p('head'), p('hand', 88), p('none')] },
+  { id: 'light', label: 'Poor light', dim: true, people: [p('head', 81), p('head', 46), p('head', 33, 0.3)] },
+  { id: 'angle', label: 'Awkward angle', dim: false, people: [p('head', 90, 0.2), p('head', 84, 0.7), p('head', 77, 1.1), p('none')] },
 ];
-const defaults = { confidence: 50, tolerance: 0.5 };
-const choices: { hat: Hat; label: string }[] = [{ hat: 'head', label: 'Hat on head' }, { hat: 'hand', label: 'Hat in hand' }, { hat: 'none', label: 'No hat seen' }];
+const steps = [
+  { name: 'Footage', text: 'An image, video frame or camera feed comes in.' },
+  { name: 'Find people', text: 'A person detector draws a box around each person.' },
+  { name: 'Find hats', text: 'A separate hard-hat detector draws a box around each hat it scores high enough.' },
+  { name: 'Match', text: 'A hat counts only when it is close enough to that person’s head.' },
+  { name: 'Review', text: 'Anyone not matched is Unknown. A person looks before anything is concluded.' },
+];
+const defaults = { score: 50, reach: 0.5 };
 
 function judge(person: Person, settings: typeof defaults) {
-  if (person.hat === 'none') return { verdict: 'Unknown', why: 'No hat was detected. A person checks before anything is concluded.' };
-  if (person.confidence < settings.confidence) return { verdict: 'Unknown', why: `The hat score of ${person.confidence}% is under the ${settings.confidence}% minimum, so it is ignored.` };
-  if (person.gap > settings.tolerance) return { verdict: 'Unknown', why: `A hat was found ${person.gap} head widths away, too far to match.` };
-  return { verdict: 'Compliant', why: `A hat scoring ${person.confidence}% was matched to this head.` };
+  if (person.hat === 'none') return { ok: false, seen: false, why: 'No hat was detected.' };
+  if (person.score < settings.score) return { ok: false, seen: false, why: `Hat score ${person.score}% is under the ${settings.score}% minimum.` };
+  if (person.gap > settings.reach) return { ok: false, seen: true, why: `Hat found ${person.gap} head widths away, too far to match.` };
+  return { ok: true, seen: true, why: `Hat scoring ${person.score}% matched to this head.` };
 }
 
 export default function SafeVisionDemo() {
   const [scene, setScene] = useState(scenes[0].id);
-  const [people, setPeople] = useState<Person[]>(scenes[0].people);
   const [settings, setSettings] = useState(defaults);
-  const results = people.map(person => judge(person, settings));
-  const compliant = results.filter(result => result.verdict === 'Compliant').length;
-  const load = (id: string) => { setScene(id); setPeople(scenes.find(item => item.id === id)!.people); };
+  const [step, setStep] = useState(4);
+  const [layers, setLayers] = useState({ people: true, hats: true, matches: true });
+  const [checked, setChecked] = useState<number[]>([]);
+  const current = scenes.find(item => item.id === scene)!;
+  const results = current.people.map(person => judge(person, settings));
+  const compliant = results.filter(result => result.ok).length;
+  const width = 360 / current.people.length;
+  const load = (id: string) => { setScene(id); setChecked([]); };
+  const slider = (name: keyof typeof defaults, label: string, min: number, max: number, by: number, unit: string) => <label className="demo-range">
+    <span>{label} <b>{settings[name]}{unit}</b></span>
+    <input type="range" aria-label={label} min={min} max={max} step={by} value={settings[name]} onChange={event => { setSettings({ ...settings, [name]: Number(event.target.value) }); setChecked([]); }} />
+  </label>;
 
   return <div className="demo">
-    <p className="demo-note"><strong>Sample scene.</strong> Drawn figures and made-up scores that show how hats are matched to heads. No detection model runs here.</p>
+    <p className="demo-note"><strong>Sample scene.</strong> Drawn figures and made-up scores that show the workflow. No detection model runs here, and it covers hard hats only.</p>
     <div className="demo-steps" role="group" aria-label="Scene">{scenes.map(item => <button key={item.id} type="button" aria-pressed={scene === item.id} onClick={() => load(item.id)}>{item.label}</button>)}</div>
+    <div className="demo-steps" role="group" aria-label="Workflow step">{steps.map((item, index) => <button key={item.name} type="button" aria-pressed={step === index} onClick={() => setStep(index)}>{index + 1}. {item.name}</button>)}</div>
+    <p className="demo-step-text" role="status">{steps[step].text}</p>
+
+    <svg className="scene" viewBox="0 0 360 170" data-dim={current.dim || undefined} role="img" aria-label={`${current.label}: ${current.people.length} drawn people`}>
+      <line className="ground" x1="0" y1="160" x2="360" y2="160" />
+      {current.people.map((person, index) => {
+        const x = width * index + width / 2;
+        const hatX = person.hat === 'hand' ? x + 22 : x + Math.min(person.gap, 1.4) * 22;
+        const hatY = person.hat === 'hand' ? 104 : 30;
+        const result = results[index];
+        return <g key={`${scene}-${index}`}>
+          <circle className="head" cx={x} cy="52" r="13" /><path className="body" d={`M${x - 22} 158c0-52 6-88 22-88s22 36 22 88z`} />
+          {person.hat !== 'none' && <path className="hat" d={`M${hatX - 15} ${hatY + 14}c0-10 6-15 15-15s15 5 15 15h4v4h-38v-4z`} />}
+          {step >= 1 && layers.people && <g className="box-person" data-ok={step >= 3 ? result.ok : undefined}><rect x={x - 28} y="26" width="56" height="134" /><text x={x - 26} y="22">Person {index + 1}</text>{step >= 3 && <text className="verdict" x={x} y="152" textAnchor="middle">{result.ok ? 'Compliant' : 'Unknown'}</text>}</g>}
+          {step >= 2 && layers.hats && person.hat !== 'none' && person.score >= settings.score && <g className="box-hat"><rect x={hatX - 22} y={hatY - 4} width="44" height="25" /><text x={hatX + 25} y={hatY + 12}>{person.score}%</text></g>}
+          {step >= 3 && layers.matches && result.seen && <line className="match" data-ok={result.ok} x1={hatX} y1={hatY + 16} x2={x} y2="52" />}
+        </g>;
+      })}
+    </svg>
+
+    <div className="demo-steps" role="group" aria-label="Overlays">{([['people', 'Person boxes'], ['hats', 'Hat boxes'], ['matches', 'Match lines']] as const).map(([key, label]) => <button key={key} type="button" aria-pressed={layers[key]} onClick={() => setLayers({ ...layers, [key]: !layers[key] })}>{label}</button>)}</div>
     <div className="demo-controls">
-      <label className="demo-range"><span>Minimum hat score <b>{settings.confidence}%</b></span>
-        <input type="range" aria-label="Minimum hat score" min={10} max={95} step={5} value={settings.confidence} onChange={event => setSettings({ ...settings, confidence: Number(event.target.value) })} /></label>
-      <label className="demo-range"><span>Head match distance <b>{settings.tolerance}</b></span>
-        <input type="range" aria-label="Head match distance" min={0.1} max={1.5} step={0.1} value={settings.tolerance} onChange={event => setSettings({ ...settings, tolerance: Number(event.target.value) })} /></label>
+      {slider('score', 'Minimum hat score', 10, 95, 5, '%')}
+      {slider('reach', 'Head match distance', 0.1, 1.5, 0.1, '')}
     </div>
-    <p className="demo-result" role="status"><strong>{compliant} of {people.length}</strong> marked Compliant, {people.length - compliant} for a person to review</p>
-    <ul className="demo-people">{people.map((person, index) => <li key={`${scene}-${index}`} data-verdict={results[index].verdict}>
-      <svg viewBox="0 0 80 96" aria-hidden="true">
-        <circle cx="40" cy="34" r="14" /><path d="M16 92c0-24 10-38 24-38s24 14 24 38z" />
-        {person.hat !== 'none' && <g transform={person.hat === 'hand' ? 'translate(22 48)' : `translate(${Math.min(person.gap, 1.4) * 14} 0)`}>
-          <path className="hat" d="M24 27c0-11 7-17 16-17s16 6 16 17h4v4H20v-4z" /><rect className="box" x="17" y="7" width="46" height="27" />
-        </g>}
-      </svg>
-      <p><strong>Person {index + 1}: {results[index].verdict}</strong>{results[index].why}</p>
-      <div role="group" aria-label={`Person ${index + 1}`}>{choices.map(choice => <button key={choice.hat} type="button" aria-pressed={person.hat === choice.hat} onClick={() => setPeople(people.map((value, at) => at === index ? p(choice.hat) : value))}>{choice.label}</button>)}</div>
+    <p className="demo-result" role="status"><strong>{compliant} of {current.people.length}</strong> marked Compliant, {current.people.length - compliant} Unknown for a person to review</p>
+    <ul className="demo-list">{results.map((result, index) => <li key={`${scene}-${index}`} data-ok={result.ok}>
+      <p><b>Person {index + 1}: {result.ok ? 'Compliant' : 'Unknown'}</b> {result.why}</p>
+      {!result.ok && step === 4 && <button type="button" aria-label={`${checked.includes(index) ? 'Checked by a person' : 'Mark as checked'}, person ${index + 1}`} aria-pressed={checked.includes(index)} onClick={() => setChecked(checked.includes(index) ? checked.filter(item => item !== index) : [...checked, index])}>{checked.includes(index) ? 'Checked by a person' : 'Mark as checked'}</button>}
     </li>)}</ul>
-    <button type="button" className="demo-reset" onClick={() => { setSettings(defaults); load(scenes[0].id); }}>Reset</button>
+    <button type="button" className="demo-reset" onClick={() => { setSettings(defaults); setStep(4); setLayers({ people: true, hats: true, matches: true }); load(scenes[0].id); }}>Reset</button>
   </div>;
 }
