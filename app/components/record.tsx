@@ -8,7 +8,6 @@ const events = [
   { date: '22 May 2026', title: 'Patent application published', text: 'In the Patent Office Journal.', kind: 'research', href: '#patent' },
   { date: 'Jun 2026', title: 'Software intern, Grids Apps', text: 'Next.js and React modules for a multi-tenant CMS.', kind: 'work', href: '#experience' },
   { date: '30 Jul 2026', title: '2nd at HPE Synergy', text: 'With Team SpaceX.', kind: 'awards', href: '#achievements' },
-  { date: '18 Sep 2026', title: '2nd at MIT Research Conclave', text: 'AI Idea Hack, Phase 2.', kind: 'awards', href: '#achievements' },
 ];
 
 /** The dated record, oldest first, filtered by CSS. */

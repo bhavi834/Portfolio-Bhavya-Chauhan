@@ -13,9 +13,9 @@ const strengths = [
 
 // The same facts, ordered for the role being filled.
 const roles = [
-  { id: 'general', label: 'Any role', areas: ['Full stack', 'AI and ML', 'Languages', 'Data and enterprise'], order: ['alertlens', 'safevision', 'restovyn'], proof: ['4 hackathon podiums, 1st to 3rd place', '2 internships: Grids Apps LLC and ONGC', 'Published patent application and IEEE conference paper'] },
+  { id: 'general', label: 'Any role', areas: ['Full stack', 'AI and ML', 'Languages', 'Data and enterprise'], order: ['alertlens', 'safevision', 'restovyn'], proof: ['Hackathons: 1st at Indo-Swiss, 2nd at HPE Synergy', '2 internships: Grids Apps LLC and ONGC', 'Published patent application and IEEE conference paper'] },
   { id: 'fullstack', label: 'Full stack', areas: ['Full stack', 'Languages'], order: ['restovyn', 'alertlens', 'safevision'], proof: ['Next.js and React modules for a multi-tenant CMS at Grids Apps LLC', 'Professional contribution to RESTOVYN, a multi-tenant Laravel platform', 'AlertLens: FastAPI backend with a React dashboard'] },
-  { id: 'ai', label: 'AI and ML', areas: ['AI and ML', 'Languages'], order: ['alertlens', 'safevision', 'restovyn'], proof: ['AlertLens: 91.7% incident detection accuracy, 91.4% cluster purity', 'SafeVision: YOLOv8 hard-hat detection with human review', '2nd place, MIT Research Conclave AI Idea Hack'] },
+  { id: 'ai', label: 'AI and ML', areas: ['AI and ML', 'Languages'], order: ['alertlens', 'safevision', 'restovyn'], proof: ['AlertLens: 91.7% incident detection accuracy, 91.4% cluster purity', 'SafeVision: YOLOv8 hard-hat detection with human review', '2nd place, HPE Synergy Hackathon with Team SpaceX'] },
   { id: 'research', label: 'Research', areas: ['AI and ML', 'Languages'], order: ['alertlens', 'safevision', 'restovyn'], proof: ['Published patent application 202611046513 A', 'IEEE GCON 2026 paper on federated learning and fluid antennas', 'Vice President, Student Research Forum'] },
   { id: 'enterprise', label: 'Enterprise', areas: ['Data and enterprise', 'Full stack'], order: ['restovyn', 'alertlens', 'safevision'], proof: ['SAP ABAP intern at ONGC: EMD Management System for Project ICE', 'Module Pool, Open SQL, ALV reports and Adobe PDF forms', 'Multi-tenant platform experience at Grids Apps LLC and on RESTOVYN'] },
 ];

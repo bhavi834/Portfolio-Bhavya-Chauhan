@@ -34,3 +34,10 @@ test('every journey photo file exists and states its permission', () => {
   for (const src of entries) assert.ok(readFileSync(join('public', src)).length > 0, src);
   assert.match(photos, /permission === 'approved'/);
 });
+
+test('achievements the owner has disowned stay off the site', () => {
+  const disowned = /ensylon|ai\s?ops hackathon|idea\s?hack|research conclave/i;
+  const text = [...files('app'), ...files('public'), ...files('docs'), 'README.md']
+    .filter(file => /\.(tsx?|css|json|md|txt|svg|xml)$/.test(file));
+  for (const file of text) assert.doesNotMatch(readFileSync(file, 'utf8'), disowned, file);
+});
