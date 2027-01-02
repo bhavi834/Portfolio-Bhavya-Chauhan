@@ -5,7 +5,7 @@ import { siteOrigin } from './lib/site';
 import './globals.css';
 
 const body = Instrument_Sans({ subsets: ['latin'], variable: '--font-body' });
-const heading = Instrument_Serif({ subsets: ['latin'], weight: '400', style: ['normal', 'italic'], variable: '--font-heading' });
+const heading = Instrument_Serif({ subsets: ['latin'], weight: '400', style: ['normal', 'italic'], variable: '--font-heading', display: 'block' });
 const title = 'Bhavya Chauhan | Software Engineer, AI/ML Engineer and Researcher';
 const description = 'Bhavya Chauhan, software engineer, AI/ML engineer and researcher. Projects, a published patent application, an IEEE conference paper and internships at Grids Apps LLC and ONGC.';
 
