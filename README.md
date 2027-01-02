@@ -60,13 +60,13 @@ Paste the printed entry into the `photos` list in `app/content/photos.ts`, fill 
 
 **Research.** Add an entry to `research` in `app/data.ts`, with `tags`, `method`, `timeline` and `citation`.
 
-**A hackathon or award.** Add placings to `hackathons` and other awards to `achievements`. For a certificate preview, export each page as WebP into `public/certificates`, blank out roll numbers and other personal numbers, and add it to `certificates` in `app/data.ts`.
+**A hackathon or award.** Add placings to `hackathons` and other awards to `achievements`. For a certificate preview, export each page as WebP into `public/certificates`, blank out roll numbers, signatures and other personal details, and add it to `certificates` in `app/data.ts`.
 
 **Before publishing any achievement,** check that it is on the current resume or confirmed by the owner, and that the recipient is the owner. A certificate found on a computer is not enough.
 
 **Experience.** Add to `experience`, newest first. A new employer logo goes in `public/logos` and `app/components/organization-mark.tsx`.
 
-Fonts are downloaded from Google Fonts at build time by `next/font` and then served by the site.
+Fonts are downloaded from Google Fonts at build time by `next/font` and then served by the site. The body font uses `display: optional`, so it never swaps in late and rewraps the first screen. Each word of the large name sits in a box sized in the display font's own units (`.hero h1` in `app/globals.css`); measure again if the name or font changes.
 
 ## How sections load
 

@@ -8,7 +8,6 @@ type ContributionDay = { date: string; level: number; count: number };
 
 const format = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 const month = new Intl.DateTimeFormat('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' });
-const SHOWN = 6;
 const describe = (day: ContributionDay) => `${day.count} ${day.count === 1 ? 'contribution' : 'contributions'} on ${format.format(new Date(day.date))}`;
 const ranges = [{ days: 0, label: 'Past year', words: 'in the past year' }, { days: 182, label: '6 months', words: 'in six months' }, { days: 91, label: '3 months', words: 'in three months' }];
 
@@ -21,6 +20,9 @@ export function GithubExplorer({ start, counts, levels, total: publicRepos, repo
   const [query, setQuery] = useState('');
   const [order, setOrder] = useState('picked');
   const [all, setAll] = useState(false);
+  // Phones start with fewer cards, to keep the page short.
+  const [shownAtFirst, setShownAtFirst] = useState(6);
+  useEffect(() => { if (window.matchMedia('(max-width: 640px)').matches) setShownAtFirst(4); }, []);
   const [tip, setTip] = useState<{ index: number; x: number; y: number } | null>(null);
   const box = useRef<HTMLDivElement>(null);
   const shown = useMemo(() => range.days ? days.slice(-range.days) : days, [days, range]);
@@ -31,13 +33,24 @@ export function GithubExplorer({ start, counts, levels, total: publicRepos, repo
   const matching = repos.filter(repo => (language === 'All' || repo.language === language) && `${repo.title} ${repo.about} ${repo.language ?? ''} ${repo.kind}`.toLowerCase().includes(words));
   if (order === 'updated') matching.sort((a, b) => b.updated.localeCompare(a.updated));
   if (order === 'stars') matching.sort((a, b) => b.stars - a.stars);
-  const listed = all || words || language !== 'All' ? matching : matching.slice(0, SHOWN);
+  const listed = all || words || language !== 'All' ? matching : matching.slice(0, shownAtFirst);
   const runs = streaks(shown.map(day => day.count));
   const starred = repos.some(repo => repo.stars > 0);
   // The first column starts on Sunday, so later first days are padded.
   const offset = shown.length ? new Date(shown[0].date).getUTCDay() : 0;
   // A year is 365 squares. Writing them as markup means React has one node to hydrate, not hundreds.
   const cells = useMemo(() => ({ __html: '<span></span>'.repeat(offset) + shown.map((day, index) => `<span data-level="${day.level}" data-index="${index}"></span>`).join('') }), [shown, offset]);
+  // One label where each month begins, placed over its first week.
+  const months = useMemo(() => {
+    const found: { week: number; name: string }[] = [];
+    shown.forEach((day, index) => {
+      const name = new Intl.DateTimeFormat('en-GB', { month: 'short', timeZone: 'UTC' }).format(new Date(day.date));
+      const week = Math.floor((index + offset) / 7);
+      if (found.at(-1)?.name !== name) found.push({ week, name });
+    });
+    // A month that only just starts the calendar would collide with the next label.
+    return found.filter((item, index) => !found[index + 1] || found[index + 1].week - item.week >= 3);
+  }, [shown, offset]);
   useEffect(() => {
     if (!tip) return;
     const cell = box.current?.querySelector(`[data-index="${tip.index}"]`);
@@ -74,9 +87,13 @@ export function GithubExplorer({ start, counts, levels, total: publicRepos, repo
       </dl>
       <div className="calendar" ref={box}>
         <div className="calendar-scroll" tabIndex={0} role="group" aria-label={`Contribution calendar: ${total} contributions on ${active} days ${range.words}. Use the arrow keys to read single days.`} onKeyDown={keys} onBlur={() => setTip(null)}>
-          <div className="calendar-grid" onPointerOver={hover} onClick={hover} onPointerLeave={() => setTip(null)} dangerouslySetInnerHTML={cells} />
+          <div className="calendar-sheet">
+            <div className="calendar-months" aria-hidden="true">{months.map(item => <span key={`${item.name}-${item.week}`} style={{ gridColumn: item.week + 1 }}>{item.name}</span>)}</div>
+            <div className="calendar-grid" onPointerOver={hover} onClick={hover} onPointerLeave={() => setTip(null)} dangerouslySetInnerHTML={cells} />
+          </div>
         </div>
         {tip && shown[tip.index] && <p className="calendar-tip" style={{ left: tip.x, top: tip.y }} aria-hidden="true">{describe(shown[tip.index])}</p>}
+        <p className="calendar-legend" aria-hidden="true">Less <i data-level="0" /><i data-level="1" /><i data-level="2" /><i data-level="3" /><i data-level="4" /> More</p>
         <p className="calendar-readout" role="status">{tip && shown[tip.index] ? describe(shown[tip.index]) : 'Hover, tap or use the arrow keys to read a day.'}</p>
       </div>
     </> : <p className="github-empty">The activity calendar is unavailable right now. You can see it on the GitHub profile.</p>}
@@ -98,7 +115,7 @@ export function GithubExplorer({ start, counts, levels, total: publicRepos, repo
       </li>)}</ul>
       <p className="sr-only" role="status">{listed.length} repositories shown</p>
       {listed.length === 0 && <p className="github-empty">No repository matches that search.</p>}
-      {!words && language === 'All' && matching.length > SHOWN && <button type="button" className="button secondary small" aria-expanded={all} onClick={() => setAll(!all)}>{all ? 'Show fewer' : `Show all ${matching.length}`}</button>}
+      {!words && language === 'All' && matching.length > shownAtFirst && <button type="button" className="button secondary small" aria-expanded={all} onClick={() => setAll(!all)}>{all ? 'Show fewer' : `Show all ${matching.length}`}</button>}
     </> : <p className="github-empty">The repository list is unavailable right now.</p>}
 
     {recent.length > 0 && <>

@@ -25,7 +25,7 @@ export default function RestoVynDemo() {
     if (declined) { setMessage('Payment declined. The cart is kept and nothing reaches the kitchen.'); return; }
     update(shop.place(house, cart, table));
     setCart({});
-    setMessage(`Order ${house.orders.length + 1} paid and sent to the kitchen. Stock at ${house.name} was reduced.`);
+    setMessage(`Order ${shop.place(house, cart, table).orders.at(-1)!.number} paid and sent to the kitchen. Stock at ${house.name} was reduced.`);
   }
   function reset() {
     setHouses(shop.start()); setTenant(0); setView('Order'); setCart({}); setTable(shop.tables[0]); setDeclined(false); setRtl(false); setMessage('Add something from the menu to begin.');
@@ -56,6 +56,7 @@ export default function RestoVynDemo() {
       <p><strong>Order {order.number}</strong> {order.table} <span>{order.status}</span></p>
       <p>{order.lines.map(line => `${line.count} × ${line.name}`).join(', ')}</p>
       <button type="button" className="button secondary small" aria-label={`${next[order.status]}, order ${order.number}`} disabled={order.status === 'Served'} onClick={() => update(shop.advance(house, order.number))}>{next[order.status]}</button>
+      {order.status === 'New' && <button type="button" className="demo-cancel" aria-label={`Cancel order ${order.number}`} onClick={() => { update(shop.cancel(house, order.number)); setMessage(`Order ${order.number} cancelled. Its stock went back.`); }}>Cancel</button>}
     </li>)}</ul> : <p className="demo-empty">No orders yet. Place one from the Order screen.</p>)}
 
     {view === 'Inventory' && <ul className="demo-menu">{house.menu.map(item => <li key={item.id} data-low={item.stock <= shop.LOW || undefined}>

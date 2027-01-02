@@ -1,7 +1,7 @@
 /* The restaurant sandbox rules. */
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { add, advance, place, report, restock, start, toggleBooking, total, booked } from '../app/lib/restaurant.ts';
+import { add, advance, cancel, place, report, restock, start, toggleBooking, total, booked } from '../app/lib/restaurant.ts';
 
 test('the cart stops at the stock on hand', () => {
   const [, cafe] = start();
@@ -38,4 +38,12 @@ test('restocking lifts a dish off the low list', () => {
   const cafe = start()[1];
   assert.deepEqual(report(cafe).low, ['Veg sandwich']);
   assert.deepEqual(report(restock(cafe, 'sandwich')).low, []);
+});
+
+test('cancelling a new order returns its stock, but not once cooking has started', () => {
+  const placed = place(start()[0], { wrap: 3 }, 'T1');
+  const back = cancel(placed, 1);
+  assert.equal(back.menu[0].stock, 8);
+  assert.equal(back.orders.length, 0);
+  assert.equal(cancel(advance(placed, 1), 1).orders.length, 1);
 });

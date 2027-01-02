@@ -59,7 +59,7 @@ export default function Home() {
         <HeroGlow />
         <div className="wrap cover">
           <p className="availability"><span aria-hidden="true" /> Open to opportunities</p>
-          <h1>Bhavya <em>Chauhan</em></h1>
+          <h1><span>Bhavya </span><em>Chauhan</em></h1>
           <figure className="portrait">
             <div className="portrait-plate">
               <Image src="/portrait/bhavya-chauhan-2026.jpg" width={567} height={616} alt="Bhavya Chauhan smiling, in a dark suit, white shirt and blue striped tie" priority sizes="(max-width: 800px) 220px, 280px" />
@@ -114,7 +114,10 @@ export default function Home() {
               <ul className="bullets">{job.points.slice(2).map(point => <li key={point}>{point}</li>)}</ul>
             </details>}
             <ul className="tags" aria-label="Technologies used">{job.tech.map(item => <li key={item}>{item}</li>)}</ul>
-            <footer className="tile-actions"><CertificatePreview title={`${job.company} internship`} document={job.certificate} /></footer>
+            <footer className="tile-actions">
+              <CertificatePreview title={`${job.company} internship`} document={job.certificate} />
+              <a className="text-link" href={job.website} aria-label={`Company website: ${job.company}`} {...external}>Company website <ArrowUpRight size={14} aria-hidden="true" /></a>
+            </footer>
           </li>)}</ol>
           <SectionPhotos categories={['Internships']} />
         </div>

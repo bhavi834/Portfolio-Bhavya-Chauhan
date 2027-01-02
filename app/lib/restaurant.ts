@@ -33,7 +33,7 @@ export function place(house: House, cart: Cart, table: string): House {
   return {
     ...house,
     menu: house.menu.map(item => ({ ...item, stock: item.stock - (cart[item.id] ?? 0) })),
-    orders: [...house.orders, { number: house.orders.length + 1, table, lines: picked, total: total(house, cart), status: 'New' }],
+    orders: [...house.orders, { number: Math.max(0, ...house.orders.map(order => order.number)) + 1, table, lines: picked, total: total(house, cart), status: 'New' }],
   };
 }
 
@@ -41,6 +41,17 @@ export const advance = (house: House, number: number): House => ({
   ...house,
   orders: house.orders.map(order => order.number === number ? { ...order, status: flow[Math.min(flow.indexOf(order.status) + 1, flow.length - 1)] } : order),
 });
+
+/** Only an order the kitchen has not started can be cancelled, and its stock goes back. */
+export function cancel(house: House, number: number): House {
+  const order = house.orders.find(item => item.number === number);
+  if (order?.status !== 'New') return house;
+  return {
+    ...house,
+    menu: house.menu.map(item => ({ ...item, stock: item.stock + (order.lines.find(line => line.id === item.id)?.count ?? 0) })),
+    orders: house.orders.filter(item => item !== order),
+  };
+}
 
 export const restock = (house: House, id: string): House => ({ ...house, menu: house.menu.map(item => item.id === id ? { ...item, stock: item.stock + 10 } : item) });
 

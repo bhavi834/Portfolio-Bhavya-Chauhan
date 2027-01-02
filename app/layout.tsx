@@ -4,8 +4,9 @@ import { doi, research, socials } from './data';
 import { siteOrigin } from './lib/site';
 import './globals.css';
 
-const body = Instrument_Sans({ subsets: ['latin'], variable: '--font-body' });
-const heading = Instrument_Serif({ subsets: ['latin'], weight: '400', style: ['normal', 'italic'], variable: '--font-heading', display: 'block' });
+// Body text never swaps in late: a late swap would rewrap the first screen and move everything under it.
+const body = Instrument_Sans({ subsets: ['latin'], variable: '--font-body', display: 'optional' });
+const heading = Instrument_Serif({ subsets: ['latin'], weight: '400', style: ['normal', 'italic'], variable: '--font-heading' });
 const title = 'Bhavya Chauhan | Software Engineer, AI/ML Engineer and Researcher';
 const description = 'Bhavya Chauhan, software engineer, AI/ML engineer and researcher. Projects, a published patent application, an IEEE conference paper and internships at Grids Apps LLC and ONGC.';
 

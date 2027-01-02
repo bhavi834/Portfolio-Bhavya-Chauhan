@@ -2,6 +2,7 @@ import Image from 'next/image';
 import { ArrowRight, ArrowUpRight, FlaskConical } from 'lucide-react';
 import { projects, type Project } from '../data';
 import { CopyButton } from './copy-button';
+import { ProjectPoster } from './project-poster';
 
 const external = { target: '_blank', rel: 'noopener noreferrer' };
 
@@ -15,9 +16,9 @@ export function Work() {
     const shot = project.shots[0];
     const page = `/projects/${project.id}`;
     return <article key={project.id} id={`project-${project.id}`} className={`tile project tone-${project.id}`} aria-labelledby={`${project.id}-title`}>
-      {shot && <a className="project-shot" href={page} tabIndex={-1} aria-hidden="true">
-        <Image src={shot.src} width={shot.width} height={shot.height} alt="" sizes="(max-width: 900px) 94vw, 640px" />
-      </a>}
+      <a className="project-shot" href={page} tabIndex={-1} aria-hidden="true">
+        {shot ? <Image src={shot.src} width={shot.width} height={shot.height} alt="" sizes="(max-width: 900px) 94vw, 640px" /> : <ProjectPoster project={project} />}
+      </a>
       <div className="project-text">
         <header className="tile-head">
           {project.logo && <span className="project-logo"><Image src={project.logo} width={30} height={30} alt="" /></span>}
@@ -31,7 +32,7 @@ export function Work() {
           <a className="button primary small" href={page}>Case study<span className="sr-only">: {project.name}</span> <ArrowRight size={14} aria-hidden="true" /></a>
           <a className="button secondary small" href={`${page}#demo`}>Try it<span className="sr-only">: {project.name} demonstration</span> <FlaskConical size={14} aria-hidden="true" /></a>
           <ProjectLinks project={project} />
-          <CopyButton value={page} label={`Share: copy link to ${project.name}`} text="Share" />
+          <CopyButton value={page} label={`Share: copy link to ${project.name}`} />
         </footer>
       </div>
     </article>;

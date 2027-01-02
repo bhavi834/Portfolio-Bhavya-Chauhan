@@ -188,7 +188,7 @@ summary:focus-visible, a:focus-visible, button:focus-visible, input:focus-visibl
 .case-head .eyebrow { margin-top: 36px; color: var(--tone); }
 .case-head h1 { display: flex; flex-wrap: wrap; align-items: center; gap: 20px; font-size: clamp(56px, 11vw, 150px); line-height: 0.9; letter-spacing: -0.03em; }
 .case-lead { max-width: 720px; margin-top: 20px; font-size: clamp(19px, 2.2vw, 26px); }
-.case-visual { max-width: 1040px; }
+.case-visual > * { max-width: 1040px; }
 .case-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 56px; padding-top: 48px; }
 .case-grid section { min-width: 0; padding-block: 32px; border-top: 1px solid var(--line); }
 .case-grid h2 { font-size: 36px; margin-bottom: 16px; }
@@ -307,10 +307,6 @@ summary:focus-visible, a:focus-visible, button:focus-visible, input:focus-visibl
 .calendar-grid span[data-level]:hover { outline: 1.5px solid var(--text); }
 .calendar-readout { min-height: 22px; margin-top: 8px; font-size: 12.5px; color: var(--muted); text-align: center; }
 .repo-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 18px; }
-.repo-list a { display: block; height: 100%; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; transition: border-color 0.2s, transform 0.2s; }
-.repo-list a:hover { border-color: var(--muted); transform: translateY(-2px); }
-.repo-list strong { display: block; font-size: 14px; overflow-wrap: anywhere; }
-.repo-list span { font-size: 12px; color: var(--muted); }
 .contact-grid > * { min-width: 0; }
 .email-link { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; border-bottom: 1px solid var(--accent); overflow-wrap: anywhere; }
 .email-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 26px; }
@@ -924,3 +920,59 @@ html:not([data-full]) :is(#about, #projects, #research, #experience, #leadership
 }
 .demo-list li[data-ok] p { display: block; }
 .demo-list li[data-ok] b { margin: 0 8px 0 0; }
+
+/* A project told in words, where screenshots are not ours to publish. */
+.project-poster { display: flex; flex-direction: column; justify-content: center; gap: 10px; width: 100%; height: 100%; padding: var(--pad); background: linear-gradient(135deg, color-mix(in srgb, var(--restovyn) 20%, var(--surface)), var(--bg) 75%); color: var(--text); }
+.project-poster p { font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--restovyn); }
+.project-poster strong { font: 400 clamp(34px, 5vw, 56px)/1 var(--font-heading), Georgia, serif; }
+.project-poster ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; font-size: 13px; color: var(--muted); }
+.project-poster li { padding-block: 5px; border-top: 1px solid var(--line); }
+.case-visual .project-poster { border: 1px solid var(--line); border-radius: var(--radius); min-height: 280px; }
+
+.scene .verdict { font-weight: 700; font-size: 8.5px; }
+.demo-cancel { min-height: 36px; padding: 0 4px; border: 0; background: none; color: var(--muted); font: inherit; font-size: 12.5px; text-decoration: underline; cursor: pointer; }
+
+.calendar-sheet { width: max-content; margin-inline: auto; direction: ltr; }
+.calendar-months { display: grid; grid-auto-flow: column; grid-auto-columns: 11px; grid-template-rows: 16px; gap: 3px; font-size: 10px; color: var(--muted); }
+.calendar-months span { grid-row: 1; white-space: nowrap; }
+.calendar-legend { display: flex; align-items: center; justify-content: center; gap: 4px; margin-top: 4px; font-size: 11px; color: var(--muted); }
+.calendar-legend i { width: 11px; height: 11px; border-radius: 2.5px; background: color-mix(in srgb, var(--text) 9%, transparent); }
+.calendar-legend i[data-level='1'] { background: color-mix(in srgb, var(--alertlens) 35%, var(--surface)); }
+.calendar-legend i[data-level='2'] { background: color-mix(in srgb, var(--alertlens) 55%, var(--surface)); }
+.calendar-legend i[data-level='3'] { background: color-mix(in srgb, var(--alertlens) 78%, var(--surface)); }
+.calendar-legend i[data-level='4'] { background: var(--alertlens); }
+
+/* Each word of the name has its own fixed box, measured in the display font, so the swap from the
+   fallback font cannot move either of them. */
+.hero h1 { display: flex; justify-content: center; }
+.hero h1 > * { flex: none; white-space: pre; text-align: left; }
+.hero h1 > span { width: 2.42em; }
+.hero h1 > em { width: 3.17em; }
+@media (max-width: 800px) {
+  .hero h1 { flex-direction: column; }
+  .hero h1 > span, .hero h1 > em { width: auto; }
+  .hero h1 > em { text-align: right; }
+}
+
+/* From the alignment audit: exact control height and touch targets of at least 24px. */
+.button { padding-block: 8px; }
+.recent a, .project-shot, .record li a { display: inline-block; min-height: 24px; }
+.project-shot { display: block; }
+.demo-range input { min-height: 24px; }
+@media (min-width: 641px) and (max-width: 800px) { .hero h1 { font-size: calc((100vw - 64px) / 3.25); } }
+
+/* Hero actions stay on one row beside the portrait, and the card's share button stays with the others. */
+.hero-actions .button { padding-inline: 17px; }
+
+@media (max-width: 640px) {
+  .cover > .ledger { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 14px; }
+  .ledger a { grid-template-columns: minmax(0, 1fr); padding-block: 10px; }
+  .ledger strong { grid-row: auto; font-size: 30px; }
+  .ledger span { display: none; }
+  .leadership-grid .tile { display: grid; grid-template-columns: 64px minmax(0, 1fr); column-gap: 14px; row-gap: 4px; align-items: center; }
+  .leadership-grid .organization-mark { grid-row: span 2; width: 64px; height: 56px; margin: 0; padding: 4px; }
+  .leadership-grid .organization-mark img { max-width: 54px; max-height: 44px; }
+  .leadership-grid .tile p.company { border: 0; padding: 0; }
+  .leadership-grid .tile p:last-child { grid-column: 1 / -1; margin-top: 6px; }
+}
+.lens-panel li.lens-link { flex-basis: 100%; }

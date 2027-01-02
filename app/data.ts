@@ -222,10 +222,8 @@ export const projects: Project[] = [
     offers: ['QR code menu and contactless ordering', 'Point of sale and billing', 'Kitchen display', 'Inventory management', 'Table reservations', 'English and Arabic'],
     solution: "A multi-tenant Laravel application covering point of sale, reservations, inventory and order management.",
     contributions: ["Contributed to the platform as part of professional work. The code and internal details are not public.", "Areas covered by my resume: payment workflows, customer accounts, guest checkout and kitchen order flow."],
-    logo: '/projects/restovyn-mark.webp',
-    shots: [
-      { label: 'Public website', src: '/projects/restovyn-site.webp', width: 1200, height: 646, alt: 'The public RESTOVYN website, headed The Restaurant Operating System Built to Scale', caption: 'The public marketing page at restovyn.com. The product and its branding belong to their owners.' },
-    ],
+    // No screenshot or logo here until the company has agreed to their use.
+    shots: [],
     figures: [],
     problem: 'Restaurants juggle billing, table bookings, stock and orders. RESTOVYN brings them into one platform that many restaurants can share.',
     steps: [
@@ -364,6 +362,7 @@ export const experience = [
   {
     organization: 'grid' as const,
     company: 'Grids Apps LLC',
+    website: 'https://gridsapps.com/',
     role: 'Software Development Intern',
     tech: ['Next.js', 'React', 'Laravel', 'REST APIs', 'SQL'],
     dates: 'June 2026 to July 2026',
@@ -379,6 +378,7 @@ export const experience = [
   {
     organization: 'ongc' as const,
     company: 'ONGC Ltd',
+    website: 'https://ongcindia.com/',
     role: 'SAP ABAP Intern',
     tech: ['SAP ABAP', 'Module Pool (Dynpro)', 'Open SQL', 'ALV reports', 'Adobe PDF forms'],
     dates: 'June 2025 to July 2025',

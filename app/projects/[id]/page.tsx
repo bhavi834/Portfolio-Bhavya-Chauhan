@@ -8,6 +8,7 @@ import { Footer } from '../../components/footer';
 import { Navigation } from '../../components/navigation';
 import { CertificatePreview } from '../../components/certificate-preview';
 import { ProjectGallery } from '../../components/project-gallery';
+import { ProjectPoster } from '../../components/project-poster';
 import { SkillChip } from '../../components/tech';
 import { ProjectLinks } from '../../components/work';
 import { hackathons, projects } from '../../data';
@@ -45,7 +46,7 @@ export default async function ProjectPage({ params }: Props) {
           <a className="button secondary small" href="#architecture">Architecture</a></div>
       </header>
 
-      {project.shots.length > 0 && <div className="wrap case-visual"><ProjectGallery name={project.name} shots={project.shots} /></div>}
+      <div className="wrap case-visual">{project.shots.length > 0 ? <ProjectGallery name={project.name} shots={project.shots} /> : <ProjectPoster project={project} />}</div>
 
       <div className="wrap case-grid">
         <section><h2>Problem</h2><p>{project.problem}</p></section>

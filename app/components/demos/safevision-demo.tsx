@@ -59,7 +59,7 @@ export default function SafeVisionDemo() {
         return <g key={`${scene}-${index}`}>
           <circle className="head" cx={x} cy="52" r="13" /><path className="body" d={`M${x - 22} 158c0-52 6-88 22-88s22 36 22 88z`} />
           {person.hat !== 'none' && <path className="hat" d={`M${hatX - 15} ${hatY + 14}c0-10 6-15 15-15s15 5 15 15h4v4h-38v-4z`} />}
-          {step >= 1 && layers.people && <g className="box-person" data-ok={step >= 3 ? result.ok : undefined}><rect x={x - 28} y="26" width="56" height="134" /><text x={x - 26} y="22">Person {index + 1}</text></g>}
+          {step >= 1 && layers.people && <g className="box-person" data-ok={step >= 3 ? result.ok : undefined}><rect x={x - 28} y="26" width="56" height="134" /><text x={x - 26} y="22">Person {index + 1}</text>{step >= 3 && <text className="verdict" x={x} y="152" textAnchor="middle">{result.ok ? 'Compliant' : 'Unknown'}</text>}</g>}
           {step >= 2 && layers.hats && person.hat !== 'none' && person.score >= settings.score && <g className="box-hat"><rect x={hatX - 22} y={hatY - 4} width="44" height="25" /><text x={hatX + 25} y={hatY + 12}>{person.score}%</text></g>}
           {step >= 3 && layers.matches && result.seen && <line className="match" data-ok={result.ok} x1={hatX} y1={hatY + 16} x2={x} y2="52" />}
         </g>;
