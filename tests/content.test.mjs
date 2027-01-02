@@ -36,7 +36,8 @@ test('every journey photo file exists and states its permission', () => {
 });
 
 test('achievements the owner has disowned stay off the site', () => {
-  const disowned = /ensylon|ai\s?ops hackathon|idea\s?hack|research conclave/i;
+  // Names of the two events, and the counts that only made sense with them included.
+  const disowned = /ensylon|ai\s?ops hackathon|idea\s?hack|research conclave|two 2nd|3rd place|third place|second runner|(?:4|four) (?:hackathon )?(?:podiums|placings)/i;
   const text = [...files('app'), ...files('public'), ...files('docs'), 'README.md']
     .filter(file => /\.(tsx?|css|json|md|txt|svg|xml)$/.test(file));
   for (const file of text) assert.doesNotMatch(readFileSync(file, 'utf8'), disowned, file);

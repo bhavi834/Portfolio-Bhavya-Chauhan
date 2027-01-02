@@ -4,7 +4,7 @@ const lenses = [
   { id: 'researcher', word: 'Researcher.', text: 'I publish research on some of the ideas behind the systems, from market prediction to federated learning.', href: '#research', link: 'Read the record',
     notes: ['Published patent application', 'IEEE GCON 2026 conference paper'] },
   { id: 'builder', word: 'Builder.', text: 'I like a deadline and a working demo: a first and a second place at hackathons, and teams and placement drives to organise besides.', href: '#achievements', link: 'See the placings',
-    notes: ['One 1st, two 2nd and one 3rd place', 'Student Research Forum and IAESTE'] },
+    notes: ['First at Indo-Swiss, second at HPE Synergy', 'Student Research Forum and IAESTE'] },
 ];
 
 /** Three ways to read the same person. Radio buttons and CSS do all the work, so it costs no JavaScript. */
